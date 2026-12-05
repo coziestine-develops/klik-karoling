@@ -1,26 +1,8 @@
-# Local Supabase stack. Used by `supabase start`. Production settings live in the Supabase dashboard.
-project_id = "virtual-ngaroling"
+# Supabase project config used by `supabase functions deploy`.
+# verify_jwt = false because browsers call the public functions with the publishable key,
+# which is not a JWT. Each function enforces its own checks: validation, rate limits,
+# secret tokens, and the CRON_SECRET for cleanup.
 
-[api]
-enabled = true
-port = 54321
-
-[db]
-port = 54322
-
-[studio]
-enabled = true
-port = 54323
-
-# Must be at least as large as the biggest bucket limit (150 MB video).
-# The local default is 50 MiB, which would reject valid videos.
-[storage]
-enabled = true
-file_size_limit = "150MiB"
-
-# The public endpoints are called by anonymous visitors with the publishable key,
-# which is not a JWT. The functions enforce their own checks (rate limits, slug and token
-# validation, and the CRON_SECRET for cleanup), so the gateway JWT check is turned off.
 [functions.create-ngaroling]
 verify_jwt = false
 

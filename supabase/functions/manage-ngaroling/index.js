@@ -1,13 +1,13 @@
 import { admin } from '../_shared/admin.js';
 import { HttpError, handleError, json, preflight } from '../_shared/http.js';
-import { clientKey, enforceRateLimit, sha256Hex } from '../_shared/security.js';
+import { clientKey, enforceRateLimit, safeEqual, sha256Hex } from '../_shared/security.js';
 
 const DEFAULT_GREETING =
   'Maligayang Pasko! Maraming salamat sa panonood ng aming virtual ngaroling. Anumang pamasko ay lubos naming pasasalamatan!';
 const SLUG_PATTERN = /^[a-z0-9]{12}$/;
 const TOKEN_PATTERN = /^[a-f0-9]{64}$/;
 const NOT_FOUND = 'Hindi namin mahanap ang ngaroling na ito. Suriin ang inyong link.';
-const COLUMNS = 'slug, creator_name, greeting, is_active, published_at, expires_at, created_at, view_count';
+const COLUMNS = 'slug, creator_name, greeting, is_active, published_at, expires_at, created_at, view_count, manage_token_hash';
 
 const clean = (value, max) =>
   typeof value === 'string' ? value.replace(/[\u0000-\u001F\u007F]/g, '').trim().slice(0, max) : '';
@@ -36,7 +36,7 @@ function toDto(row) {
 Deno.serve(async (req) => {
   const pre = preflight(req);
   if (pre) return pre;
-  if (req.method !== 'POST') return json({ error: 'Hindi suportado ang paraang ito.' }, 405);
+  if (req.method !== 'POST') return json({ error: 'Hindi suportado ang paraang ito.' }, 405, req);
 
   try {
     await enforceRateLimit(`manage:${await clientKey(req)}`, 120, 60 * 60);
@@ -47,19 +47,24 @@ Deno.serve(async (req) => {
     const token = typeof body.token === 'string' ? body.token : '';
     if (!SLUG_PATTERN.test(slug) || !TOKEN_PATTERN.test(token)) throw new HttpError(404, NOT_FOUND);
 
-    const { data: row } = await admin
+    const { data: row, error } = await admin
       .from('ngarolings')
       .select(COLUMNS)
       .eq('slug', slug)
-      .eq('manage_token_hash', await sha256Hex(token))
       .maybeSingle();
-    if (!row) throw new HttpError(404, NOT_FOUND);
+    if (error) throw error;
 
-    if (body.action === 'get') return json(toDto(row));
-    if (body.action === 'update') return json(await update(slug, row, body));
+    // Hash comparison in constant time. A row without a token hash never matches.
+    const tokenHash = await sha256Hex(token);
+    if (!row || !row.manage_token_hash || !safeEqual(row.manage_token_hash, tokenHash)) {
+      throw new HttpError(404, NOT_FOUND);
+    }
+
+    if (body.action === 'get') return json(toDto(row), 200, req);
+    if (body.action === 'update') return json(await update(slug, row, body), 200, req);
     throw new HttpError(400, 'Hindi kilalang aksyon.');
   } catch (err) {
-    return handleError(err, 'manage-ngaroling');
+    return handleError(err, 'manage-ngaroling', req);
   }
 });
 

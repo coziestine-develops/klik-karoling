@@ -49,7 +49,7 @@ export default function FileDropzone({
                 Replace
               </Button>
 
-              <Button size="sm" variant="christmas" onClick={onRemove} disabled={disabled}>
+              <Button size="sm" variant="primary" onClick={onRemove} disabled={disabled}>
                 <i className="fa-solid fa-trash-can mr-2" aria-hidden="true" />
                 Delete
               </Button>

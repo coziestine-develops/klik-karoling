@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Button from '../components/Button';
 import FileDropzone from '../components/FileDropzone';
@@ -8,6 +8,7 @@ import { useCreateNgaroling } from '../hooks/useCreateNgaroling';
 import { useObjectUrl } from '../hooks/useObjectUrl';
 import { LIMITS } from '../config';
 import { cleanText, validateQr, validateVideo } from '../lib/validation';
+import { probeVideo } from '../lib/videoProbe';
 
 const STAGE_LABEL = {
   init: 'Inihahanda ang inyong pahina…',
@@ -41,6 +42,37 @@ function Step({ number, title, children }) {
   );
 }
 
+const VIDEO_NOTICE = {
+  checking: { tone: 'info', text: 'Sinusuri ang video…' },
+  'no-picture': {
+    tone: 'warn',
+    text: 'Hindi maipakita ng browser na ito ang larawan ng video, tunog lang ang maririnig. Kadalasan ito sa HEVC (H.265) na video mula sa iPhone. I-export ang video bilang MP4 (H.264), o itakda ang camera sa "Most Compatible". Maaari pa ring i-upload, pero maaaring hindi ito mapanood ng lahat.',
+  },
+  error: {
+    tone: 'warn',
+    text: 'Hindi mabasa ng browser na ito ang video na ito. Subukan ang MP4 (H.264) na format.',
+  },
+  unknown: {
+    tone: 'info',
+    text: 'Hindi namin ma-preview ang video sa browser na ito. Maaari pa rin itong i-upload.',
+  },
+};
+
+/** Warns the creator when their video may not show a picture for viewers. Does not block the upload. */
+function VideoNotice({ check }) {
+  const notice = VIDEO_NOTICE[check];
+  if (!notice) return null;
+  const tone = notice.tone === 'warn'
+    ? 'border-gold/60 bg-gold/15 text-ink'
+    : 'border-forest/15 bg-cream text-ink/75';
+  return (
+    <div role="status" className={`mt-4 flex gap-2.5 rounded-xl border p-3 text-xs leading-relaxed ${tone} lg:text-sm`}>
+      <i className={`fa-solid ${notice.tone === 'warn' ? 'fa-triangle-exclamation' : 'fa-circle-info'} mt-0.5 shrink-0 text-forest`} aria-hidden="true" />
+      <p>{notice.text}</p>
+    </div>
+  );
+}
+
 export default function Create() {
   const navigate = useNavigate();
   const toast = useToast();
@@ -55,6 +87,25 @@ export default function Create() {
   const [qr, setQr] = useState(null);
   const [qrError, setQrError] = useState('');
   const videoUrl = useObjectUrl(video);
+  // Result of checking the chosen video in this browser: null, 'checking', 'ok', 'no-picture', 'error', or 'unknown'.
+  const [videoCheck, setVideoCheck] = useState(null);
+  const checkedFile = useRef(null);
+
+  useEffect(() => {
+    if (!video) {
+      setVideoCheck(null);
+      checkedFile.current = null;
+      return undefined;
+    }
+    checkedFile.current = video;
+    setVideoCheck('checking');
+    let active = true;
+    probeVideo(video).then((result) => {
+      // Ignore the result if the creator has already picked another file.
+      if (active && checkedFile.current === video) setVideoCheck(result);
+    });
+    return () => { active = false; };
+  }, [video]);
   const qrUrl = useObjectUrl(qr);
 
   const chooseVideo = (file) => {
@@ -187,6 +238,7 @@ export default function Create() {
                   onRemove={removeVideo}
                 />
               </div>
+              {videoCheck && videoCheck !== 'ok' && <VideoNotice check={videoCheck} />}
             </Step>
 
             <Step number="3" title="GCash QR Code">

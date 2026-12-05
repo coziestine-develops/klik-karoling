@@ -1,11 +1,14 @@
 import { useCallback, useRef, useState } from 'react';
 import { ApiError, callFunction, signedUploadUrl, uploadWithProgress } from '../lib/api';
+import { resolveMime } from '../lib/validation';
+import { savePage } from '../lib/creatorPages';
 
 /**
  * Creation runs in three steps so large videos never pass through an Edge Function:
  *  1. init     : server validates details, reserves a page, returns single-use upload targets
  *  2. upload   : the browser sends each file straight to storage, with progress
  *  3. finalize : server checks the file signatures, then activates the page
+ * On success the manage token is saved on this device, so the dashboard can be reopened.
  */
 export function useCreateNgaroling() {
   const [stage, setStage] = useState('idle');
@@ -21,26 +24,27 @@ export function useCreateNgaroling() {
     setStage('init');
     let step = 'init';
     try {
-      const meta = (file) => ({ name: file.name, type: file.type, size: file.size });
+      const videoType = resolveMime(video);
+      const qrType = resolveMime(qr);
       const init = await callFunction('create-ngaroling', {
         action: 'init',
         creatorName,
         greeting,
-        video: meta(video),
-        qr: meta(qr),
+        video: { name: video.name, type: videoType, size: video.size },
+        qr: { name: qr.name, type: qrType, size: qr.size },
       });
 
       step = 'video';
       setStage('video');
       const v = init.uploads.video;
-      await uploadWithProgress(signedUploadUrl(v.bucket, v.path, v.token), video, (f) =>
+      await uploadWithProgress(signedUploadUrl(v.bucket, v.path, v.token), video, videoType, (f) =>
         setProgress((p) => ({ ...p, video: f })),
       );
 
       step = 'qr';
       setStage('qr');
       const q = init.uploads.qr;
-      await uploadWithProgress(signedUploadUrl(q.bucket, q.path, q.token), qr, (f) =>
+      await uploadWithProgress(signedUploadUrl(q.bucket, q.path, q.token), qr, qrType, (f) =>
         setProgress((p) => ({ ...p, qr: f })),
       );
 
@@ -48,6 +52,7 @@ export function useCreateNgaroling() {
       setStage('finalize');
       await callFunction('create-ngaroling', { action: 'finalize', slug: init.slug });
 
+      savePage({ slug: init.slug, token: init.manageToken, creatorName });
       setStage('done');
       return { slug: init.slug, manageToken: init.manageToken };
     } catch (e) {

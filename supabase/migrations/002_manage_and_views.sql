@@ -1,4 +1,4 @@
--- Creator dashboard and view counter. Run after 001_ngarolings.sql.
+-- Creator dashboard and view counter, step 2 of 4. Run after 001.
 
 alter table public.ngarolings
   add column if not exists manage_token_hash text,

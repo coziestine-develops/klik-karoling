@@ -33,7 +33,7 @@ export default function () {
               <img src={bellImg} alt="" aria-hidden="true" draggable="false" className="h-8 w-8" />
               <span className="whitespace-nowrap font-display text-base font-bold tracking-tight">KLIK-KAROLING</span>
             </div>
-            <nav aria-label="Mga link sa " className="flex flex-wrap items-center gap-x-6 gap-y-2 text-[13px] font-medium">
+            <nav aria-label="Mga link ng site" className="flex flex-wrap items-center gap-x-6 gap-y-2 text-[13px] font-medium">
               <Link to="/privacy" className="underline underline-offset-4 decoration-cream/40 hover:text-gold hover:decoration-gold">Privacy Policy</Link>
               <Link to="/terms" className="underline underline-offset-4 decoration-cream/40 hover:text-gold hover:decoration-gold">Terms & Conditions</Link>
             </nav>

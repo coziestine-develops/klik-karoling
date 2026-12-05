@@ -6,6 +6,7 @@ import StatusView from '../components/StatusView';
 import { useToast } from '../components/Toast';
 import { ApiError, callFunction } from '../lib/api';
 import { publicUrlFor } from '../lib/share';
+import { tokenFor } from '../lib/creatorPages';
 import { LIMITS } from '../config';
 import { cleanText } from '../lib/validation';
 
@@ -26,7 +27,8 @@ function Stat({ label, value }) {
 export default function Manage() {
   const { slug } = useParams();
   const toast = useToast();
-  const [token] = useState(readTokenFromHash);
+  // Token from the link (#k=...) first, then from this device's saved pages.
+  const [token] = useState(() => readTokenFromHash() || tokenFor(slug));
   const [status, setStatus] = useState('loading'); // loading | ready | invalid | error
   const [page, setPage] = useState(null);
   const [name, setName] = useState('');
@@ -37,7 +39,10 @@ export default function Manage() {
 
   useEffect(() => {
     // Remove the token from the address bar so it is not left in history or on screen.
-    if (window.location.hash) window.history.replaceState(null, '', window.location.pathname);
+    // Keep router state (history.state) intact so the back button and navigation keep working.
+    if (window.location.hash) {
+      window.history.replaceState(window.history.state, '', window.location.pathname + window.location.search);
+    }
     if (!token) {
       setStatus('invalid');
       return undefined;
@@ -110,7 +115,7 @@ export default function Manage() {
       <StatusView
         icon="fa-link-slash"
         title="Hindi namin mahanap ang dashboard na ito"
-        body="Siguraduhing kumpleto ang link na ibinigay noong nalikha ang inyong ngaroling."
+        body="Buksan ito sa device kung saan ginawa ang ngaroling, o gamitin ang kumpletong link ng dashboard."
         action={<Button to="/create">Gumawa ng Bago</Button>}
       />
     );

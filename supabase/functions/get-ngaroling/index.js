@@ -6,7 +6,7 @@ import { clientKey, enforceRateLimit } from '../_shared/security.js';
 Deno.serve(async (req) => {
   const pre = preflight(req);
   if (pre) return pre;
-  if (req.method !== 'GET') return json({ error: 'Hindi suportado ang paraang ito.' }, 405);
+  if (req.method !== 'GET') return json({ error: 'Hindi suportado ang paraang ito.' }, 405, req);
 
   try {
     await enforceRateLimit(`get:${await clientKey(req)}`, 120, 60);
@@ -15,13 +15,14 @@ Deno.serve(async (req) => {
     const notFound = 'Hindi namin mahanap ang ngaroling na ito.';
     if (!/^[a-z0-9]{12}$/.test(slug)) throw new HttpError(404, notFound);
 
-    const { data } = await admin
+    const { data, error } = await admin
       .from('ngarolings')
       .select('slug, creator_name, greeting, video_url, gcash_qr_url, created_at, view_count')
       .eq('slug', slug)
       .eq('is_active', true)
-      .or(`expires_at.is.null,expires_at.gt.${new Date().toISOString()}`)
+      .gt('expires_at', new Date().toISOString())
       .maybeSingle();
+    if (error) throw error;
     if (!data) throw new HttpError(404, notFound);
 
     return json({
@@ -32,8 +33,8 @@ Deno.serve(async (req) => {
       qrUrl: data.gcash_qr_url,
       createdAt: data.created_at,
       viewCount: data.view_count,
-    });
+    }, 200, req);
   } catch (err) {
-    return handleError(err, 'get-ngaroling');
+    return handleError(err, 'get-ngaroling', req);
   }
 });

@@ -20,7 +20,7 @@ export default function Navbar() {
     <>
       <header className="sticky top-0 z-40 border-b-2 border-forest-night bg-forest text-cream">
         <nav className="container-page grid grid-cols-[auto_1fr] items-center py-3.5 lg:grid-cols-[1fr_auto_1fr]" aria-label="Pangunahing menu">
-          <Link className="flex items-center gap-2.5 justify-self-start">
+          <Link to="/" aria-label="Virtual Ngaroling, pumunta sa home" className="flex items-center gap-2.5 justify-self-start">
             <BellMark className="h-9 w-9" />
             <span className="whitespace-nowrap font-display text-sm font-extrabold tracking-tight"> KLIK-KAROLING </span>
           </Link>
@@ -34,7 +34,7 @@ export default function Navbar() {
           </ul>
 
           <div className="hidden h-10 items-center justify-self-end lg:flex">
-            <Link aria-label="Let's Carol" className="flex">
+            <Link aria-label="Gumawa ng Karoling" className="flex">
               <Switch />
             </Link>
           </div>

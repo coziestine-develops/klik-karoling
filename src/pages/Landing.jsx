@@ -2,6 +2,7 @@ import Button from '../components/Button';
 import ChristmasCard from '../components/ChristmasCard';
 import FallingSnow from '../components/FallingSnow';
 import videoSrc from '../assets/xmas1.mp4';
+import posterSrc from '../assets/caroling-poster.jpg';
 
 const STEPS = [
   {
@@ -21,10 +22,11 @@ const STEPS = [
   },
 ];
 
-/** A polaroid-style preview card with a video slot. Replace the placeholder with your video. */
+/** A polaroid-style preview of a sample caroling video. */
 function PreviewCard() {
   return (
-    <div className="relative mx-auto w-full max-w-[24rem] lg:ml-auto lg:mr-0">
+    // z-10 keeps the card above the snow layer (z-[5]), so flakes never land on the video picture.
+    <div className="relative z-10 mx-auto w-full max-w-[24rem] lg:ml-auto lg:mr-0">
       {/* Gold tape accent */}
       <div
         aria-hidden="true"
@@ -36,8 +38,11 @@ function PreviewCard() {
           <video
             className="h-full w-full object-cover"
             src={videoSrc}
+            poster={posterSrc}
+            preload="metadata"
             controls
             playsInline
+            aria-label="Halimbawang video ng karoling"
           />
           <span className="absolute left-3 top-3 rounded-full bg-christmas px-2.5 py-1 text-xs font-bold text-white">
             <i className="fa-solid fa-gift mr-1" /> Karoling na!
@@ -150,8 +155,8 @@ export default function Landing() {
       <Hero />
       <HowItWorks />
       <Tradition />
-      {/* Covers the full landing page. Rendered last so the snow falls over every section. */}
-      <FallingSnow className="absolute inset-0" duration={200} />
+      {/* Full-screen snow layer, fixed to the viewport on every device. */}
+      <FallingSnow />
     </div>
   );
 }

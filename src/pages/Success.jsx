@@ -6,11 +6,12 @@ import StatusView from '../components/StatusView';
 import { BellMark } from '../components/Decorations';
 import { useNgaroling } from '../hooks/useNgaroling';
 import { publicUrlFor } from '../lib/share';
+import { tokenFor } from '../lib/creatorPages';
 
 export default function Success() {
   const { slug } = useParams();
-  // Set by the create page. Lives in history state only, so it is not kept after navigating away.
-  const manageToken = useLocation().state?.manageToken;
+  // Right after creation the token is in navigation state. On a reload it comes from this device's saved pages.
+  const manageToken = useLocation().state?.manageToken || tokenFor(slug);
   const { status, data } = useNgaroling(slug);
   if (status === 'loading') return <StatusView loading title="Hinahanap ang inyong ngaroling…" />;
 
@@ -65,7 +66,7 @@ export default function Success() {
               <h2 className="text-xl font-bold text-forest">Dashboard ng inyong ngaroling</h2>
               <p className="mt-2 text-sm text-ink/75">
                 Gamitin ang dashboard para baguhin ang pangalan at pagbati, i-pause ang pahina, o tingnan ang bilang ng nanood.
-                Itago ang link na ito, dahil ito lang ang paraan para makapamahala ng pahina.
+                Naka-save ang pahinang ito sa device na ito sa "Mga Pahina Ko". Sa ibang device, kailangan ang link ng dashboard.
               </p>
               <div className="mt-5">
                 <Button to={`/manage/${data.slug}#k=${manageToken}`} variant="secondary">

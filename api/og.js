@@ -17,7 +17,7 @@ export default async function handler(req, res) {
   if (SLUG.test(slug) && supabaseUrl && anonKey) {
     try {
       const r = await fetch(`${supabaseUrl}/functions/v1/get-ngaroling?slug=${slug}`, {
-        headers: { apikey: anonKey, Authorization: `Bearer ${anonKey}` },
+        headers: { apikey: anonKey },
         signal: AbortSignal.timeout(3000),
       });
       if (r.ok) creator = (await r.json()).creatorName ?? '';

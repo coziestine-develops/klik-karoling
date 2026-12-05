@@ -1,15 +1,19 @@
 {
   "name": "virtual-ngaroling",
   "private": true,
-  "version": "2.0.0",
+  "version": "2.1.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test:functions": "cd tests/functions && deno run -A --no-lock --import-map=import_map.json run.mjs",
+    "test:api": "node tests/api/api.test.mjs",
+    "test:frontend": "node tests/frontend/run.mjs",
+    "test": "npm run test:functions && npm run test:api && npm run test:frontend",
+    "test:browser": "python3 tests/browser/check.py && python3 tests/browser/landing.py"
   },
   "dependencies": {
-    "framer-motion": "^11.11.17",
     "qrcode": "^1.5.4",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
@@ -19,6 +23,7 @@
   "devDependencies": {
     "@vitejs/plugin-react": "^4.3.4",
     "autoprefixer": "^10.4.20",
+    "jsdom": "^25.0.1",
     "postcss": "^8.4.49",
     "tailwindcss": "^3.4.15",
     "vite": "^7.3.8"

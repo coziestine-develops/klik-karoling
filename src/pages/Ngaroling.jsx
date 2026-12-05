@@ -3,7 +3,8 @@ import { useParams, Link } from 'react-router-dom';
 import Button from '../components/Button';
 import GiftPopup from '../components/GiftPopup';
 import StatusView from '../components/StatusView';
-import { BellMark, Snowfall } from '../components/Decorations';
+import { BellMark } from '../components/Decorations';
+import FallingSnow from '../components/FallingSnow';
 import { useNgaroling } from '../hooks/useNgaroling';
 import { callFunction } from '../lib/api';
 
@@ -15,6 +16,15 @@ export default function Ngaroling() {
   const countedRef = useRef(false);
   const [giftOpen, setGiftOpen] = useState(false);
   const [liveViews, setLiveViews] = useState(null);
+  // 'ok' while the video plays. 'no-picture' when the browser loads sound but no image (for example HEVC video
+  // without a decoder). 'error' when the browser cannot read the file at all.
+  const [playback, setPlayback] = useState('ok');
+
+  const onLoadedMetadata = useCallback(() => {
+    const video = videoRef.current;
+    if (video && video.videoWidth === 0) setPlayback('no-picture');
+  }, []);
+  const onVideoError = useCallback(() => setPlayback('error'), []);
 
   // Counts one play from the start. Pause and resume do not count, but each replay from the start does.
   const onPlay = useCallback(() => {
@@ -43,7 +53,7 @@ export default function Ngaroling() {
 
   const shell = (children) => (
     <div className="relative flex min-h-screen flex-col overflow-hidden bg-forest-night text-cream">
-      <Snowfall count={30} />
+      <FallingSnow />
       <header className="relative z-10 container-page flex items-center justify-between py-5">
         <Link to="/" className="flex items-center gap-2.5">
           <BellMark className="h-8 w-8" />
@@ -91,25 +101,53 @@ export default function Ngaroling() {
         )}
       </div>
 
-      <div className="mt-10 overflow-hidden rounded-3xl border border-gold/25 bg-black shadow-card">
-        <video
-          ref={videoRef}
-          src={data.videoUrl}
-          controls
-          playsInline
-          preload="metadata"
-          onPlay={onPlay}
-          onEnded={onEnded}
-          className="aspect-video w-full"
-          aria-label="Video ng caroling"
-        />
-      </div>
+      {playback === 'ok' ? (
+        <div className="mt-10 overflow-hidden rounded-3xl border border-gold/25 bg-black shadow-card">
+          <video
+            ref={videoRef}
+            src={data.videoUrl}
+            controls
+            playsInline
+            preload="metadata"
+            onLoadedMetadata={onLoadedMetadata}
+            onError={onVideoError}
+            onPlay={onPlay}
+            onEnded={onEnded}
+            className="aspect-video w-full"
+            aria-label="Video ng caroling"
+          />
+        </div>
+      ) : (
+        <div role="alert" className="mt-10 rounded-3xl border border-gold/40 bg-forest/60 p-6 text-center shadow-card sm:p-8">
+          <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-gold/15 text-gold">
+            <i className="fa-solid fa-film text-xl" aria-hidden="true" />
+          </span>
+          <h2 className="mt-4 text-xl font-bold text-cream">Hindi maipakita ang video sa browser na ito</h2>
+          <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-cream/80">
+            {playback === 'no-picture'
+              ? 'Tunog lang ang naririnig sa browser na ito. Kadalasan ito sa video mula sa iPhone (HEVC). Subukang buksan sa Safari, o sa ibang device.'
+              : 'Hindi mabasa ng browser na ito ang video. Subukang buksan sa ibang browser o device.'}
+          </p>
+          <div className="mt-6 flex flex-col items-center justify-center gap-3 sm:flex-row">
+            <Button href={data.videoUrl} variant="gold">
+              <i className="fa-solid fa-arrow-up-right-from-square" aria-hidden="true" />
+              Buksan ang Video
+            </Button>
+            <Button variant="light" onClick={() => setGiftOpen(true)}>
+              <i className="fa-solid fa-gift" aria-hidden="true" />
+              Magbigay ng Pamasko
+            </Button>
+          </div>
+        </div>
+      )}
 
       <div className="mt-6 flex flex-col items-center gap-3 text-center">
-        <Button variant="light" onClick={replay}>
-          <i className="fa-solid fa-rotate-left" aria-hidden="true" />
-          Panoorin Muli
-        </Button>
+        {playback === 'ok' && (
+          <Button variant="light" onClick={replay}>
+            <i className="fa-solid fa-rotate-left" aria-hidden="true" />
+            Panoorin Muli
+          </Button>
+        )}
         <p className="text-sm font-medium text-gold">
           {views === 0
             ? 'Maging unang manonood ng ngaroling na ito.'
