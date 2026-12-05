@@ -4,7 +4,7 @@ A Christmas platform for sharing a Filipino caroling video with a public link an
 
 **Stack:** React + Vite, Tailwind CSS, styled-components, React Router, Font Awesome (CDN), qrcode · **Supabase** (Postgres with RLS, Storage, Edge Functions, pg_cron, Vault) · **Vercel** (frontend and the link-preview function).
 
-No Docker is needed at any step.
+
 
 ## Security model
 
