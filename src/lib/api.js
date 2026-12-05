@@ -1,0 +1,72 @@
+import { FUNCTIONS_URL, STORAGE_URL, SUPABASE_ANON_KEY } from '../config';
+
+export class ApiError extends Error {
+  constructor(message, status) {
+    super(message);
+    this.name = 'ApiError';
+    this.status = status;
+  }
+}
+
+const FALLBACK = 'May naganap na problema. Subukan muli.';
+
+/** Calls an Edge Function with the public anon key. The service-role key never leaves the server. */
+export async function callFunction(name, body = {}, method = 'POST', query) {
+  const url = new URL(`${FUNCTIONS_URL}/${name}`);
+  if (query) Object.entries(query).forEach(([k, v]) => url.searchParams.set(k, v));
+
+  let response;
+  try {
+    response = await fetch(url.toString(), {
+      method,
+      headers: {
+        'Content-Type': 'application/json',
+        apikey: SUPABASE_ANON_KEY,
+        Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+      },
+      body: method === 'POST' ? JSON.stringify(body) : undefined,
+      referrerPolicy: 'no-referrer',
+    });
+  } catch {
+    throw new ApiError('Hindi maabot ang server. Suriin ang inyong koneksyon at subukan muli.', 0);
+  }
+
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    // Gateway errors (for example a wrong anon key) use `message`, not `error`.
+    const detail = data?.error || data?.message;
+    if (import.meta.env.DEV) console.error(`[${name}] HTTP ${response.status}`, data);
+    throw new ApiError(detail || FALLBACK, response.status);
+  }
+  return data;
+}
+
+/** Signed upload endpoint for a file that the init step authorized. */
+export function signedUploadUrl(bucket, path, token) {
+  return `${STORAGE_URL}/object/upload/sign/${bucket}/${path}?token=${encodeURIComponent(token)}`;
+}
+
+/** Uploads through a signed URL and reports progress. XHR is used because fetch has no upload progress. */
+export function uploadWithProgress(url, file, onProgress) {
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open('PUT', url, true);
+    xhr.setRequestHeader('apikey', SUPABASE_ANON_KEY);
+    xhr.setRequestHeader('x-upsert', 'false');
+    xhr.setRequestHeader('Content-Type', file.type);
+    xhr.upload.onprogress = (e) => {
+      if (e.lengthComputable) onProgress(e.loaded / e.total);
+    };
+    xhr.onload = () => {
+      if (xhr.status >= 200 && xhr.status < 300) {
+        onProgress(1);
+        resolve();
+      } else {
+        if (import.meta.env.DEV) console.error('[upload] HTTP', xhr.status, xhr.responseText);
+        reject(new ApiError('Hindi natapos ang upload. Subukan muli.', xhr.status));
+      }
+    };
+    xhr.onerror = () => reject(new ApiError('Nabigo ang upload. Suriin ang inyong koneksyon.', 0));
+    xhr.send(file);
+  });
+}

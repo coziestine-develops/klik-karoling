@@ -1,0 +1,77 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html { scroll-behavior: smooth; }
+  body { @apply bg-cream font-sans text-ink antialiased; }
+  h1, h2, h3 { @apply font-display tracking-tight text-balance; }
+  :focus-visible { @apply outline-none ring-2 ring-gold ring-offset-2 ring-offset-cream; }
+}
+
+@layer components {
+  .legal h2 { @apply mt-9 font-display text-xl font-bold text-forest; }
+  .container-page { @apply mx-auto w-full max-w-6xl px-5 sm:px-8; }
+  .field {
+    @apply w-full rounded-xl border-2 border-forest/20 bg-white px-4 py-3 text-ink
+      placeholder:text-ink/40 transition focus:border-forest focus:outline-none focus:ring-2 focus:ring-gold/60;
+  }
+}
+
+/* Percent of the parent's height, not vh, so flakes fill the card or section on every screen size. */
+@keyframes snow-fall {
+  0% { top: -10%; opacity: 0; }
+  10% { opacity: 0.85; }
+  100% { top: 110%; opacity: 0.15; }
+}
+
+@keyframes snow-sway {
+  from { transform: translate3d(calc(var(--drift, 16px) * -1), 0, 0); }
+  to { transform: translate3d(var(--drift, 16px), 0, 0); }
+}
+
+@keyframes twinkle {
+  0%, 100% { opacity: 0.45; }
+  50% { opacity: 1; }
+}
+
+@keyframes pop-in {
+  from { opacity: 0; transform: translateY(14px) scale(0.96); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes rise-in {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+
+.snowflake {
+  position: absolute;
+  top: 0;
+  border-radius: 9999px;
+  background: radial-gradient(circle, #fff 0%, rgba(255, 255, 255, 0.6) 60%, transparent 100%);
+  animation: snow-fall var(--dur, 12s) linear infinite, snow-sway 4s ease-in-out infinite alternate;
+  animation-delay: var(--delay, 0s), 0s;
+}
+
+.twinkle { animation: twinkle 2.8s ease-in-out infinite; animation-delay: var(--delay, 0s); }
+.pop-in { animation: pop-in 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.rise-in { animation: rise-in 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+.rise-in-2 { animation: rise-in 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) 0.12s both; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .snowflake, .twinkle, .pop-in, .rise-in, .rise-in-2 { animation: none; }
+  .snowflake { display: none; }
+}
+
+/* Hide scrollbars across the site. Pages still scroll with touch, wheel, and keyboard. */
+* {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+*::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
