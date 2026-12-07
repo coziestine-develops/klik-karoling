@@ -12,7 +12,7 @@ const ChristmasCard = () => {
           <div className="card__visual">
             <OutlineGift className="card__gift" />
           </div>
-          <p className="card__title">Tap to Reveal</p>
+          <p className="card__title">I-tap to Reveal</p>
         </div>
 
         <div className="card__content">

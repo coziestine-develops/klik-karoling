@@ -4,6 +4,4 @@ dist
 .env.local
 .vercel
 supabase/.temp
-
-# Local Supabase secrets and overrides
-supabase/functions/.env
+tests/frontend/.build/

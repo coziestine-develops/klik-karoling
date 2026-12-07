@@ -33,7 +33,7 @@ export default function GiftPopup({ open, qrUrl, creatorName, onClose, onReplay 
   if (!open) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-forest-night/75 p-4 backdrop-blur-sm" onClick={onClose}>
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-forest-night/85 p-4" onClick={onClose}>
       <div
         role="dialog"
         aria-modal="true"
@@ -47,28 +47,29 @@ export default function GiftPopup({ open, qrUrl, creatorName, onClose, onReplay 
 
         {stage === 'ask' ? (
           <>
-            <h2 id="gift-title" className="mt-5 text-2xl font-bold text-forest">May Pamasko Po Ba?</h2>
+            <h2 id="gift-title" className="mt-5 text-2xl font-bold text-forest">Gusto ninyong mag-send ng Pamasko?</h2>
             <p className="mt-3 text-[15px] leading-relaxed text-ink/80">
-              Maraming salamat sa pakikinig sa aming virtual ngaroling! Kung nagustuhan ninyo ang aming munting pagtatanghal,
+              Maraming salamat sa pakikinig sa aming virtual karoling! Kung nagustuhan ninyo ang aming munting pagtatanghal,
               maaari po ba kaming makahingi ng kaunting pamasko?
             </p>
             <div className="mt-7 flex flex-col gap-3">
               <Button ref={tawadRef} fullWidth onClick={() => setStage('qr')}>
-                <i className="fa-solid fa-gift" aria-hidden="true" />
-                Tawad
+                <i className="fa-solid fa-coins mr-2" aria-hidden="true" />
+                Send Aguinaldo
               </Button>
-              <Button variant="ghost" fullWidth onClick={onReplay}>
-                <i className="fa-solid fa-rotate-left" aria-hidden="true" />
-                Panoorin Muli
+             <Button variant="ghost" fullWidth onClick={onClose}>
+                TAWAD PO!
               </Button>
             </div>
           </>
         ) : (
           <>
-            <h2 id="gift-title" className="mt-5 text-2xl font-bold text-forest">
-              {creatorName ? `Salamat, ${creatorName}!` : 'Salamat!'}
+           <h2 id="gift-title" className="mt-5 text-xl font-bold leading-snug text-forest sm:text-2xl">
+              Thank you, thank you, ang
+              <br />
+               babait ninyo, Thank you!
             </h2>
-            <div className="mx-auto mt-5 w-full max-w-[280px] rounded-3xl bg-white p-4 shadow-card">
+            <div className="mx-auto mt-3 w-full max-w-[280px] rounded-3xl bg-white p-4 shadow-card">
               <img src={qrUrl} alt="GCash QR code para sa pamasko" className="h-auto w-full" />
             </div>
             <p className="mt-5 text-[15px] font-medium leading-relaxed text-forest">
@@ -76,10 +77,10 @@ export default function GiftPopup({ open, qrUrl, creatorName, onClose, onReplay 
             </p>
             <p className="mt-2 text-xs text-ink/60">Opsyonal ang pamasko. Diretso ito sa GCash ng creator.</p>
             <div className="mt-6 flex flex-col gap-3">
-              <Button ref={closeRef} variant="secondary" fullWidth onClick={onClose}>Isara</Button>
+              <Button ref={closeRef} variant="secondary" fullWidth onClick={onClose}>Close</Button>
               <Button variant="ghost" fullWidth onClick={onReplay}>
                 <i className="fa-solid fa-rotate-left" aria-hidden="true" />
-                Panoorin Muli
+                Watch Again
               </Button>
             </div>
           </>

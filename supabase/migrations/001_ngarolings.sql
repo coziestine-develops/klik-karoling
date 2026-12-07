@@ -1,4 +1,4 @@
--- Virtual Ngaroling schema. Run in the Supabase SQL editor or with `supabase db push`.
+-- Virtual Karoling schema, step 1 of 4. Run the files in order in the Supabase SQL editor.
 
 create table if not exists public.ngarolings (
   id            uuid primary key default gen_random_uuid(),
@@ -13,7 +13,7 @@ create table if not exists public.ngarolings (
   created_at    timestamptz not null default now(),
   expires_at    timestamptz default (now() + interval '180 days'),
   -- Pages start inactive and become active only after both uploads are verified.
-  is_active     boolean not null default true
+  is_active     boolean not null default false
 );
 
 create index if not exists ngarolings_active_idx on public.ngarolings (is_active, created_at);
@@ -66,14 +66,3 @@ end;
 $$;
 
 revoke all on function public.hit_rate_limit(text, int, int) from public, anon, authenticated;
-
--- Hourly cleanup. Store the secret in Supabase Vault in production.
--- create extension if not exists pg_cron;
--- create extension if not exists pg_net;
--- select cron.schedule('ngaroling-cleanup', '0 * * * *', $$
---   select net.http_post(
---     url := 'https://YOUR-PROJECT-REF.supabase.co/functions/v1/cleanup',
---     headers := jsonb_build_object('x-cron-secret', 'YOUR_CRON_SECRET', 'content-type', 'application/json'),
---     body := '{}'::jsonb
---   );
--- $$);

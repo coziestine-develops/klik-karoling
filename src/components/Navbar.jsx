@@ -8,6 +8,7 @@ const LINKS = [
   { to: '/', label: 'Home' },
   { to: '/#paano-ito-gumagana', label: 'How it works' },
   { to: '/#tradition', label: 'Description' },
+  { to: '/my', label: 'Recent Karolings' },
 ];
 
 export default function Navbar() {
@@ -19,8 +20,8 @@ export default function Navbar() {
   return (
     <>
       <header className="sticky top-0 z-40 border-b-2 border-forest-night bg-forest text-cream">
-        <nav className="container-page grid grid-cols-[auto_1fr] items-center py-3.5 lg:grid-cols-[1fr_auto_1fr]" aria-label="Pangunahing menu">
-          <Link className="flex items-center gap-2.5 justify-self-start">
+        <nav className="container-page grid grid-cols-[auto_1fr] items-center py-3.5 lg:grid-cols-[1fr_auto_1fr]" aria-label="Main menu">
+          <Link to="/" aria-label="Virtual Karoling, go to home" className="flex items-center gap-2.5 justify-self-start">
             <BellMark className="h-9 w-9" />
             <span className="whitespace-nowrap font-display text-sm font-extrabold tracking-tight"> KLIK-KAROLING </span>
           </Link>
@@ -33,8 +34,8 @@ export default function Navbar() {
             ))}
           </ul>
 
-          <div className="hidden h-10 items-center justify-self-end lg:flex">
-            <Link aria-label="Let's Carol" className="flex">
+          <div className="hidden h-10 items-center font-display justify-self-end lg:flex">
+            <Link to="/create" aria-label="Create a Karoling" className="flex">
               <Switch />
             </Link>
           </div>
@@ -44,7 +45,7 @@ export default function Navbar() {
             onClick={() => setOpen((o) => !o)}
             aria-expanded={open}
             aria-controls="mobile-nav"
-            aria-label={open ? 'Isara ang menu' : 'Buksan ang menu'}
+            aria-label={open ? 'Close menu' : 'Open menu'}
             className="col-start-2 justify-self-end rounded-full p-2 text-cream lg:hidden"
           >
             <i className={`fa-solid ${open ? 'fa-xmark' : 'fa-bars'} text-xl`} aria-hidden="true" />
@@ -59,7 +60,7 @@ export default function Navbar() {
                   <Link to={l.to} className="block rounded-xl px-3 py-3 font-medium hover:bg-cream/10">{l.label}</Link>
                 </li>
               ))}
-              <li className="pt-3"><Button to="/create" variant="gold" fullWidth>Gumawa ng Karoling</Button></li>
+              <li className="pt-3 font-display"><Button to="/create" variant="gold" fullWidth>Create a Karoling</Button></li>
             </ul>
           </div>
         )}

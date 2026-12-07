@@ -5,9 +5,9 @@ export default function NotFound() {
   return (
     <StatusView
       icon="fa-compass"
-      title="Hindi namin nahanap ang pahinang ito"
-      body="Maaaring mali ang nai-type na address, o natanggal na ang pahina."
-      action={<Button to="/">Bumalik sa Home</Button>}
+      title="Hindi namin ma-find ang pahinang ito"
+      body="Maaaring mali ang na-type na address, o na-delete na ang page."
+      action={<Button to="/">Back to Home</Button>}
     />
   );
 }

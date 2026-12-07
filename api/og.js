@@ -17,7 +17,7 @@ export default async function handler(req, res) {
   if (SLUG.test(slug) && supabaseUrl && anonKey) {
     try {
       const r = await fetch(`${supabaseUrl}/functions/v1/get-ngaroling?slug=${slug}`, {
-        headers: { apikey: anonKey, Authorization: `Bearer ${anonKey}` },
+        headers: { apikey: anonKey },
         signal: AbortSignal.timeout(3000),
       });
       if (r.ok) creator = (await r.json()).creatorName ?? '';
@@ -26,7 +26,7 @@ export default async function handler(req, res) {
     }
   }
 
-  const title = 'May Virtual Ngaroling Para sa Iyo!';
+  const title = 'May Virtual Karoling Para sa Iyo!';
   const description = creator
     ? `Pakinggan ang aming munting awiting pamasko, mula kay ${creator}.`
     : 'Pakinggan ang aming munting awiting pamasko.';
@@ -40,7 +40,7 @@ export default async function handler(req, res) {
   <title>${escapeAttr(title)}</title>
   <meta name="description" content="${escapeAttr(description)}" />
   <meta property="og:type" content="website" />
-  <meta property="og:site_name" content="Virtual Ngaroling" />
+  <meta property="og:site_name" content="Virtual Karoling" />
   <meta property="og:title" content="${escapeAttr(title)}" />
   <meta property="og:description" content="${escapeAttr(description)}" />
   <meta property="og:url" content="${escapeAttr(url)}" />

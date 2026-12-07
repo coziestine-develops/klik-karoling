@@ -1,17 +1,18 @@
-import { useMemo } from "react";
+import { useMemo } from 'react';
 
-const SIZES = [12, 16, 20, 24];
-const COLORS = ["#E0F4FF", "#B8E6FF", "#C9E9FF", "#D6F0FF", "#FFFFFF", "#F0F8FF"];
-const FLAKE_PATH = "M12 2v20M2 12h20M6 6l12 12M6 18L18 6";
+const SIZES = [12, 16, 20];
+const COLORS = ['#FFFFFF', '#F2FAFF', '#DDEFFA'];
+const FLAKE_PATH = 'M12 2v20M2 12h20M6 6l12 12M6 18L18 6';
 
-// Movement uses percentages of the container's own height (top) and width (translateX),
-// not vh or container-query units. Percentages work in every browser, including older
-// iOS Safari and Android WebViews, and they scale to phones, tablets and desktops alike.
-// The spin and sway run on separate elements, so the falling animation never re-lays out.
+// Performance: every animation moves or rotates an element with transform only, so the browser
+// runs it on the compositor instead of re-laying out the page each frame. Each flake is three
+// nested layers: the outer one falls, the middle one sways, the SVG spins. The outline is a
+// second, wider stroke under the flake rather than a CSS drop-shadow filter, which is costly
+// to repaint on every frame.
 const STYLES = `
 @keyframes snow-fall-smooth {
-  from { top: -10%; }
-  to   { top: 110%; }
+  from { transform: translate3d(0, -12vh, 0); }
+  to   { transform: translate3d(0, 112vh, 0); }
 }
 @keyframes snow-sway {
   from { transform: translate3d(calc(var(--drift) * -1), 0, 0); }
@@ -20,80 +21,85 @@ const STYLES = `
 @keyframes snow-spin {
   to { transform: rotate(360deg); }
 }
+.snow-flake, .snow-sway, .snow-spin { will-change: transform; }
+/* Reduced motion keeps the snow visible but still. Flakes stay where they were placed. */
 @media (prefers-reduced-motion: reduce) {
-  .snow-flake { display: none !important; }
+  .snow-flake, .snow-sway, .snow-spin { animation: none !important; }
+  .snow-flake { transform: translate3d(0, var(--static-y), 0) !important; }
 }
 `;
 
 /**
- * Falling snowflakes. A fixed set of flakes is created once and animated with CSS,
- * so there is no per-frame React work and no new elements are created while it runs.
- * Decorative only: pointer-events are disabled, and the effect is hidden when the
- * user prefers reduced motion.
- *
- * The parent should be positioned (absolute, fixed or relative) with a height of its own.
- * Flakes fall across the full height of that parent on every screen size.
+ * Snow across the whole viewport, on every device. Decorative only: pointer-events are disabled,
+ * so it never blocks taps or the video controls.
  */
-const FallingSnow = ({ count = 40, className = "fixed inset-0" }) => {
+const FallingSnow = ({ count, className = 'fixed inset-0' }) => {
+  const total = count ?? (typeof window !== 'undefined' && window.innerWidth < 640 ? 22 : 36);
+
   const flakes = useMemo(
     () =>
-      Array.from({ length: count }, (_, i) => {
-        const dur = 8 + Math.random() * 4;
+      Array.from({ length: total }, (_, i) => {
+        const dur = 10 + Math.random() * 6;
         return {
           id: i,
           left: `${Math.random() * 100}%`,
           size: SIZES[Math.floor(Math.random() * SIZES.length)],
-          opacity: 0.6 + Math.random() * 0.4,
+          opacity: 0.8 + Math.random() * 0.2,
           color: COLORS[Math.floor(Math.random() * COLORS.length)],
-          drift: `${(Math.random() - 0.5) * 50}px`,
+          drift: `${(Math.random() - 0.5) * 60}px`,
           swayDur: 3 + Math.random() * 3,
           dur,
-          spinDur: 4 + Math.random() * 4,
-          // Negative delay starts each flake partway down, so the screen is full from the first frame.
+          spinDur: 6 + Math.random() * 5,
+          // A negative delay starts each flake partway down, so the screen is full from the first frame.
           delay: -Math.random() * dur,
+          staticY: `${Math.round(Math.random() * 100)}vh`,
         };
       }),
-    [count]
+    [total],
   );
 
   return (
-    <div
-      aria-hidden="true"
-      className={`pointer-events-none overflow-hidden ${className}`}
-    >
+    <div aria-hidden="true" className={`pointer-events-none z-[5] overflow-hidden ${className}`}>
       <style>{STYLES}</style>
       {flakes.map((f) => (
         <span
           key={f.id}
           className="snow-flake"
           style={{
-            position: "absolute",
+            position: 'absolute',
             top: 0,
             left: f.left,
             width: f.size,
             height: f.size,
             opacity: f.opacity,
-            willChange: "top, transform",
-            "--drift": f.drift,
-            animation: [
-              `snow-fall-smooth ${f.dur}s linear ${f.delay}s infinite`,
-              `snow-sway ${f.swayDur}s ease-in-out infinite alternate`,
-            ].join(", "),
+            '--drift': f.drift,
+            '--static-y': f.staticY,
+            animation: `snow-fall-smooth ${f.dur}s linear ${f.delay}s infinite`,
           }}
         >
-          <svg
-            viewBox="0 0 24 24"
-            width="100%"
-            height="100%"
-            fill="none"
-            stroke={f.color}
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            style={{ display: "block", animation: `snow-spin ${f.spinDur}s linear infinite` }}
+          <span
+            className="snow-sway"
+            style={{
+              display: 'block',
+              width: '100%',
+              height: '100%',
+              animation: `snow-sway ${f.swayDur}s ease-in-out infinite alternate`,
+            }}
           >
-            <path d={FLAKE_PATH} />
-          </svg>
+            <svg
+              className="snow-spin"
+              viewBox="0 0 24 24"
+              width="100%"
+              height="100%"
+              fill="none"
+              strokeLinecap="round"
+              style={{ display: 'block', animation: `snow-spin ${f.spinDur}s linear infinite` }}
+            >
+              {/* Dark outline under a light flake, so it reads on both the cream and green sections. */}
+              <path d={FLAKE_PATH} stroke="#0b2a20" strokeOpacity="0.45" strokeWidth="4" />
+              <path d={FLAKE_PATH} stroke={f.color} strokeWidth="2" />
+            </svg>
+          </span>
         </span>
       ))}
     </div>

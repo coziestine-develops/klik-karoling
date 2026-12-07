@@ -1,20 +1,39 @@
 import { useCallback, useRef, useState } from 'react';
-import { useParams, Link } from 'react-router-dom';
+import { useParams, Link, useNavigate } from 'react-router-dom';
 import Button from '../components/Button';
 import GiftPopup from '../components/GiftPopup';
 import StatusView from '../components/StatusView';
-import { BellMark, Snowfall } from '../components/Decorations';
+import { BellMark } from '../components/Decorations';
+import FallingSnow from '../components/FallingSnow';
 import { useNgaroling } from '../hooks/useNgaroling';
 import { callFunction } from '../lib/api';
+
+/** Public storage URL that forces a file download (Supabase honors the download query parameter). */
+const downloadUrl = (url, filename) => `${url}${url.includes('?') ? '&' : '?'}download=${encodeURIComponent(filename)}`;
 
 /** Public caroling page. The gift popup opens only after the video's ended event fires. */
 export default function Ngaroling() {
   const { slug } = useParams();
+  const navigate = useNavigate();
   const { status, data } = useNgaroling(slug);
   const videoRef = useRef(null);
   const countedRef = useRef(false);
   const [giftOpen, setGiftOpen] = useState(false);
   const [liveViews, setLiveViews] = useState(null);
+  // 'ok' while the video plays. 'no-picture' when the browser loads sound but no image (for example HEVC video
+  // without a decoder). 'error' when the browser cannot read the file at all.
+  const [playback, setPlayback] = useState('ok');
+
+  const goBack = useCallback(() => {
+    if (window.history.length > 1) navigate(-1);
+    else navigate('/');
+  }, [navigate]);
+
+  const onLoadedMetadata = useCallback(() => {
+    const video = videoRef.current;
+    if (video && video.videoWidth === 0) setPlayback('no-picture');
+  }, []);
+  const onVideoError = useCallback(() => setPlayback('error'), []);
 
   // Counts one play from the start. Pause and resume do not count, but each replay from the start does.
   const onPlay = useCallback(() => {
@@ -43,11 +62,11 @@ export default function Ngaroling() {
 
   const shell = (children) => (
     <div className="relative flex min-h-screen flex-col overflow-hidden bg-forest-night text-cream">
-      <Snowfall count={30} />
+      <FallingSnow />
       <header className="relative z-10 container-page flex items-center justify-between py-5">
         <Link to="/" className="flex items-center gap-2.5">
           <BellMark className="h-8 w-8" />
-          <span className="font-display text-base font-bold">Virtual Ngaroling</span>
+          <span className="font-display text-base font-bold"> KLIK-KAROLING </span>
         </Link>
       </header>
       <main className="relative z-10 flex-1 pb-16">{children}</main>
@@ -59,7 +78,7 @@ export default function Ngaroling() {
       <div className="container-page flex min-h-[60vh] items-center justify-center">
         <p className="text-lg text-cream/80" role="status">
           <i className="fa-solid fa-spinner fa-spin mr-3" aria-hidden="true" />
-          Nilo-load ang ngaroling…
+          Loading karoling…
         </p>
       </div>,
     );
@@ -74,7 +93,7 @@ export default function Ngaroling() {
         body={status === 'missing'
           ? 'Maaaring mali ang link, o natapos na ang panahon nito.'
           : 'Subukan muling i-refresh ang pahina.'}
-        action={<Button to="/create" variant="light">Gumawa ng Sarili Ninyo</Button>}
+        action={<Button to="/create" variant="light">Create Your Own</Button>}
       />,
     );
   }
@@ -83,41 +102,76 @@ export default function Ngaroling() {
 
   return shell(
     <div className="container-page max-w-4xl">
+      <div className="flex justify-start">
+        <Button variant="christmas" onClick={goBack}>
+          <i className="fa-solid fa-arrow-left mr-2" aria-hidden="true" />
+          Back
+        </Button>
+      </div>
+
       <div className="text-center">
-        <p className="text-base font-semibold text-gold">{data.creatorName}</p>
-        <h1 className="mt-3 text-3xl font-extrabold leading-tight sm:text-5xl">Maligayang Pasko mula kay {data.creatorName}</h1>
+        <h1 className="mt-3 text-2xl font-extrabold leading-tight sm:text-5xl">
+          <span className="block whitespace-nowrap">Maligayang Pasko</span>
+          <span className="block break-words">from {data.creatorName}!</span>
+        </h1>
         {data.greeting && (
           <p className="mx-auto mt-5 max-w-2xl text-lg leading-relaxed text-cream/85">{data.greeting}</p>
         )}
       </div>
 
-      <div className="mt-10 overflow-hidden rounded-3xl border border-gold/25 bg-black shadow-card">
-        <video
-          ref={videoRef}
-          src={data.videoUrl}
-          controls
-          playsInline
-          preload="metadata"
-          onPlay={onPlay}
-          onEnded={onEnded}
-          className="aspect-video w-full"
-          aria-label="Video ng caroling"
-        />
-      </div>
+      {playback === 'ok' ? (
+        <div className="mt-10 overflow-hidden rounded-3xl border border-gold/25 bg-black shadow-card">
+          <video
+            ref={videoRef}
+            src={data.videoUrl}
+            controls
+            controlsList="nodownload noplaybackrate"
+            disablePictureInPicture
+            playsInline
+            preload="metadata"
+            onLoadedMetadata={onLoadedMetadata}
+            onError={onVideoError}
+            onPlay={onPlay}
+            onEnded={onEnded}
+            className="aspect-video w-full"
+            aria-label="Video ng caroling"
+          />
+        </div>
+      ) : (
+        <div role="alert" className="mt-10 rounded-3xl border border-gold/40 bg-forest/60 p-6 text-center shadow-card sm:p-8">
+          <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-gold/15 text-gold">
+            <i className="fa-solid fa-film text-xl" aria-hidden="true" />
+          </span>
+          <h2 className="mt-4 text-xl font-bold text-cream">Hindi maipakita ang video sa browser na ito</h2>
+          <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-cream/80">
+            {playback === 'no-picture'
+              ? 'Tunog lang ang naririnig sa browser na ito. Kadalasan ito sa video mula sa iPhone (HEVC). Subukang buksan sa Safari, o sa ibang device.'
+              : 'Hindi mabasa ng browser na ito ang video. Subukang buksan sa ibang browser o device.'}
+          </p>
+          <div className="mt-6 flex flex-col items-center justify-center gap-3 sm:flex-row">
+            <Button variant="light" onClick={() => setGiftOpen(true)}>
+              <i className="fa-solid fa-gift" aria-hidden="true" />
+              Send a Gift
+            </Button>
+          </div>
+        </div>
+      )}
 
       <div className="mt-6 flex flex-col items-center gap-3 text-center">
-        <Button variant="light" onClick={replay}>
-          <i className="fa-solid fa-rotate-left" aria-hidden="true" />
-          Panoorin Muli
-        </Button>
+        {playback === 'ok' && (
+          <Button variant="light" onClick={replay}>
+            <i className="fa-solid fa-rotate-left" aria-hidden="true" />
+            Watch Again
+          </Button>
+        )}
         <p className="text-sm font-medium text-gold">
           {views === 0
-            ? 'Maging unang manonood ng ngaroling na ito.'
-            : `Napanood na ng ${views.toLocaleString('en-PH')} beses.`}
+            ? 'Maging first viewer ng ngaroling na ito!'
+            : `Napanood na ng ${views.toLocaleString('en-PH')} beses ang ngaroling na ito.`}
         </p>
-        <p className="text-sm text-cream/60">Kapag natapos ang video, may maaari kang ibigay na pamasko kung gusto mo.</p>
+        <p className="text-sm text-cream/60">Kapag natapos ang video, pwede kang mag-send ng pamasko kung gusto mo.</p>
       </div>
-
+      
       <GiftPopup
         open={giftOpen}
         qrUrl={data.qrUrl}

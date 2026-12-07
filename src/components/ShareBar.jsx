@@ -1,52 +1,59 @@
 import { useState } from 'react';
-import Button from './Button';
-import { useToast } from './Toast';
 import { facebookShareUrl, messengerShareUrl } from '../lib/share';
 
-/** Copy, Facebook, Messenger, and native share (shown only where the Web Share API exists). */
-export default function ShareBar({ url, title = 'May Virtual Ngaroling Para sa Iyo!' }) {
-  const [copied, setCopied] = useState(false);
-  const toast = useToast();
-  const canNativeShare = typeof navigator !== 'undefined' && typeof navigator.share === 'function';
+const btnClass =
+  'inline-flex items-center justify-center gap-2 rounded-xl border-2 border-forest bg-forest px-5 py-3 text-[13px] font-semibold leading-none whitespace-nowrap text-cream shadow-[3px_3px_0_0_#0f3d2e] transition hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest focus-visible:ring-offset-2';
 
-  const copy = async () => {
+export default function ShareBar({ url, title = 'Virtual Karoling' }) {
+  const [copied, setCopied] = useState(false);
+
+  async function copyLink() {
     try {
       await navigator.clipboard.writeText(url);
       setCopied(true);
-      toast('Nakopya na ang link!');
-      window.setTimeout(() => setCopied(false), 2000);
+      setTimeout(() => setCopied(false), 2000);
     } catch {
-      toast('Hindi makopya. Piliin at kopyahin ang link nang manwal.', 'error');
+      window.prompt('Copy link:', url);
     }
-  };
+  }
 
-  const nativeShare = async () => {
+  async function nativeShare() {
     try {
-      await navigator.share({ title, text: 'Pakinggan ang aming munting awiting pamasko.', url });
-    } catch (e) {
-      if (e?.name !== 'AbortError') toast('Hindi maibahagi ang link.', 'error');
+      await navigator.share({ title, url });
+    } catch {
+      /* user cancelled or share unsupported */
     }
-  };
+  }
+
+  const canNativeShare = typeof navigator !== 'undefined' && typeof navigator.share === 'function';
 
   return (
     <div className="flex flex-wrap gap-3">
-      <Button variant="secondary" size="sm" onClick={copy}>
-        <i className={`fa-solid ${copied ? 'fa-check' : 'fa-copy'}`} aria-hidden="true" />
-        {copied ? 'Nakopya' : 'Kopyahin ang Link'}
-      </Button>
-      <Button variant="secondary" size="sm" href={facebookShareUrl(url)}>
-        <i className="fa-brands fa-facebook text-[#1877F2]" aria-hidden="true" />
-        Ibahagi sa Facebook
-      </Button>
-      <Button variant="secondary" size="sm" href={messengerShareUrl(url)}>
-        <i className="fa-brands fa-facebook-messenger text-[#0084FF]" aria-hidden="true" />
-        Ibahagi sa Messenger
-      </Button>
+      <button type="button" onClick={copyLink} className={btnClass}>
+        <i className="fa-solid fa-copy" aria-hidden="true" />
+        {copied ? 'Copied!' : 'Copy link'}
+      </button>
+
+      <a
+        href={facebookShareUrl(url)}
+        target="_blank"
+        rel="noopener noreferrer"
+        className={btnClass}
+      >
+        <i className="fa-brands fa-facebook" aria-hidden="true" />
+        Share on Facebook
+      </a>
+
+      <a href={messengerShareUrl(url)} className={btnClass}>
+        <i className="fa-brands fa-facebook-messenger" aria-hidden="true" />
+        Share on Messenger
+      </a>
+
       {canNativeShare && (
-        <Button variant="secondary" size="sm" onClick={nativeShare}>
+        <button type="button" onClick={nativeShare} className={btnClass}>
           <i className="fa-solid fa-share-nodes" aria-hidden="true" />
-          Ibahagi
-        </Button>
+          Share
+        </button>
       )}
     </div>
   );

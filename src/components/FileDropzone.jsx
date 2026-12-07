@@ -6,7 +6,7 @@ import { formatBytes } from '../lib/format';
 /** Drag-and-drop or click-to-select file area with preview, replace, and remove. */
 export default function FileDropzone({
   id, label, hint, accept, kind, file, previewUrl, error, disabled, onSelect, onRemove,
-  buttonLabel = 'Pumili ng File',
+  buttonLabel = 'Choose File',
 }) {
   const inputRef = useRef(null);
   const [dragging, setDragging] = useState(false);
@@ -37,7 +37,7 @@ export default function FileDropzone({
             {kind === 'video' ? (
               <video src={previewUrl} controls playsInline preload="metadata" className="max-h-60 w-full rounded-2xl bg-forest-night" />
             ) : (
-              <img src={previewUrl} alt="Preview ng inyong GCash QR code" className="h-48 w-48 rounded-2xl border border-forest/10 bg-cream object-contain p-2" />
+              <img src={previewUrl} alt="Preview of your GCash QR code" className="h-48 w-48 rounded-2xl border border-forest/10 bg-cream object-contain p-2" />
             )}
             <div className="text-center text-sm">
               <p className="max-w-xs truncate font-medium text-ink">{file.name}</p>
@@ -49,7 +49,7 @@ export default function FileDropzone({
                 Replace
               </Button>
 
-              <Button size="sm" variant="christmas" onClick={onRemove} disabled={disabled}>
+              <Button size="sm" variant="primary" onClick={onRemove} disabled={disabled}>
                 <i className="fa-solid fa-trash-can mr-2" aria-hidden="true" />
                 Delete
               </Button>

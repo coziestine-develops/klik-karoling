@@ -8,7 +8,7 @@ export class ApiError extends Error {
   }
 }
 
-const FALLBACK = 'May naganap na problema. Subukan muli.';
+const FALLBACK = 'Something went wrong. Please try again.';
 
 /** Calls an Edge Function with the public anon key. The service-role key never leaves the server. */
 export async function callFunction(name, body = {}, method = 'POST', query) {
@@ -21,14 +21,14 @@ export async function callFunction(name, body = {}, method = 'POST', query) {
       method,
       headers: {
         'Content-Type': 'application/json',
+        // The publishable key is not a JWT, so it goes in apikey only.
         apikey: SUPABASE_ANON_KEY,
-        Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
       },
       body: method === 'POST' ? JSON.stringify(body) : undefined,
       referrerPolicy: 'no-referrer',
     });
   } catch {
-    throw new ApiError('Hindi maabot ang server. Suriin ang inyong koneksyon at subukan muli.', 0);
+    throw new ApiError('Cannot reach the server. Check your connection and try again.', 0);
   }
 
   const data = await response.json().catch(() => ({}));
@@ -46,14 +46,17 @@ export function signedUploadUrl(bucket, path, token) {
   return `${STORAGE_URL}/object/upload/sign/${bucket}/${path}?token=${encodeURIComponent(token)}`;
 }
 
-/** Uploads through a signed URL and reports progress. XHR is used because fetch has no upload progress. */
-export function uploadWithProgress(url, file, onProgress) {
+/**
+ * Uploads through a signed URL and reports progress. XHR is used because fetch has no upload progress.
+ * contentType is the MIME type the server accepted (see resolveMime), not the browser's raw value.
+ */
+export function uploadWithProgress(url, file, contentType, onProgress) {
   return new Promise((resolve, reject) => {
     const xhr = new XMLHttpRequest();
     xhr.open('PUT', url, true);
     xhr.setRequestHeader('apikey', SUPABASE_ANON_KEY);
     xhr.setRequestHeader('x-upsert', 'false');
-    xhr.setRequestHeader('Content-Type', file.type);
+    xhr.setRequestHeader('Content-Type', contentType);
     xhr.upload.onprogress = (e) => {
       if (e.lengthComputable) onProgress(e.loaded / e.total);
     };
@@ -63,10 +66,10 @@ export function uploadWithProgress(url, file, onProgress) {
         resolve();
       } else {
         if (import.meta.env.DEV) console.error('[upload] HTTP', xhr.status, xhr.responseText);
-        reject(new ApiError('Hindi natapos ang upload. Subukan muli.', xhr.status));
+        reject(new ApiError('The upload did not finish. Please try again.', xhr.status));
       }
     };
-    xhr.onerror = () => reject(new ApiError('Nabigo ang upload. Suriin ang inyong koneksyon.', 0));
+    xhr.onerror = () => reject(new ApiError('Upload failed. Check your connection.', 0));
     xhr.send(file);
   });
 }

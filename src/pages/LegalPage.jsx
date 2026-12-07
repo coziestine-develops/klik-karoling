@@ -72,13 +72,13 @@ export default function LegalPage({
             {/* Footer */}
             <div className="relative z-10 mt-14 flex flex-wrap items-center justify-between gap-3 border-t border-cream/10 pt-6">
               <p className="text-xs font-semibold uppercase tracking-[0.2em] text-cream/40">
-                Protected · Transparent · Trusted
+                Protektado · Transparent · Mapagkakatiwalaan
               </p>
 
               <div className="flex items-center gap-2">
                 <span className="h-1.5 w-1.5 rounded-full bg-gold" />
                 <span className="text-xs font-medium text-gold/80">
-                  Our Commitment
+                  Ating Pangako
                 </span>
               </div>
             </div>

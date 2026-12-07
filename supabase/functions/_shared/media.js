@@ -29,13 +29,9 @@ export function validateMeta(kind, meta) {
   return ext;
 }
 
-/**
- * Builds a public object URL. Stored URLs use PUBLIC_SUPABASE_URL, which the browser can reach.
- * Locally SUPABASE_URL is an internal Docker address (http://kong:8000), so the two differ.
- * In production PUBLIC_SUPABASE_URL is unset and both fall back to SUPABASE_URL.
- */
-export function publicUrl(bucket, path, base = Deno.env.get('PUBLIC_SUPABASE_URL') ?? Deno.env.get('SUPABASE_URL')) {
-  return `${base}/storage/v1/object/public/${bucket}/${path}`;
+/** Public object URL. Stored in the database and returned to the browser. */
+export function publicUrl(bucket, path) {
+  return `${Deno.env.get('SUPABASE_URL')}/storage/v1/object/public/${bucket}/${path}`;
 }
 
 /** Server-generated path. Client file names are never used. */
@@ -60,8 +56,7 @@ export async function verifyUpload(kind, path, slug) {
   if (!path || !pattern.test(path)) throw new HttpError(400, 'Hindi nakilala ang upload. Subukan muli.');
 
   const bucket = BUCKETS[kind];
-  // Read through the internal URL, which the function container can reach.
-  const res = await fetch(publicUrl(bucket, path, Deno.env.get('SUPABASE_URL')), { headers: { Range: 'bytes=0-31' } });
+  const res = await fetch(publicUrl(bucket, path), { headers: { Range: 'bytes=0-31' } });
   if (!res.ok || !res.body) throw new HttpError(400, 'Hindi pa kumpleto ang upload. Subukan muli.');
 
   const reader = res.body.getReader();
@@ -100,9 +95,11 @@ function hasValidSignature(kind, b) {
   return isBox || ebml;
 }
 
+/** Returns true only when every requested delete succeeded. */
 export async function removeMedia(videoPath, qrPath) {
   const jobs = [];
   if (videoPath) jobs.push(admin.storage.from(BUCKETS.video).remove([videoPath]));
   if (qrPath) jobs.push(admin.storage.from(BUCKETS.qr).remove([qrPath]));
-  await Promise.allSettled(jobs);
+  const results = await Promise.all(jobs);
+  return results.every(({ error }) => !error);
 }

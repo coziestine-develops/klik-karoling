@@ -14,4 +14,4 @@ export const VIDEO_TYPES = ['video/mp4', 'video/quicktime', 'video/webm'];
 export const QR_TYPES = ['image/png', 'image/jpeg'];
 
 export const DEFAULT_GREETING =
-  'Maligayang Pasko! Maraming salamat sa panonood ng aming virtual ngaroling. Anumang pamasko ay lubos naming pasasalamatan!';
+  'Maligayang Pasko! Maraming salamat sa panonood ng aming virtual karoling. Anumang pamasko ay lubos naming pasasalamatan!';

@@ -1,7 +1,9 @@
+import { useEffect, useRef, useState } from 'react';
 import Button from '../components/Button';
 import ChristmasCard from '../components/ChristmasCard';
 import FallingSnow from '../components/FallingSnow';
 import videoSrc from '../assets/xmas1.mp4';
+import posterSrc from '../assets/caroling-poster.jpg';
 
 const STEPS = [
   {
@@ -21,10 +23,32 @@ const STEPS = [
   },
 ];
 
-/** A polaroid-style preview card with a video slot. Replace the placeholder with your video. */
-function PreviewCard() {
+/** A polaroid-style preview of a sample caroling video. Download, picture-in-picture, and fullscreen are disabled. */
+function PreviewCard({ onPlayingChange }) {
+  const videoRef = useRef(null);
+
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return undefined;
+
+    // If the browser enters fullscreen anyway (for example by double-clicking the video), leave it right away.
+    const exitFullscreen = () => {
+      if (document.fullscreenElement === video) document.exitFullscreen?.();
+    };
+    // iOS Safari uses its own fullscreen event on video elements.
+    const exitIosFullscreen = () => video.webkitExitFullscreen?.();
+
+    document.addEventListener('fullscreenchange', exitFullscreen);
+    video.addEventListener('webkitbeginfullscreen', exitIosFullscreen);
+    return () => {
+      document.removeEventListener('fullscreenchange', exitFullscreen);
+      video.removeEventListener('webkitbeginfullscreen', exitIosFullscreen);
+    };
+  }, []);
+
   return (
-    <div className="relative mx-auto w-full max-w-[24rem] lg:ml-auto lg:mr-0">
+    // z-10 keeps the card above the snow layer (z-[5]), so flakes never land on the video picture.
+    <div className="relative z-10 mx-auto w-full max-w-[24rem] lg:ml-auto lg:mr-0">
       {/* Gold tape accent */}
       <div
         aria-hidden="true"
@@ -34,52 +58,71 @@ function PreviewCard() {
       <div className="rounded-lg bg-cream p-3 shadow-[8px_8px_0_#F2B632]">
         <div className="relative aspect-video w-full overflow-hidden rounded-md bg-forest-night">
           <video
+            ref={videoRef}
             className="h-full w-full object-cover"
             src={videoSrc}
+            poster={posterSrc}
+            preload="metadata"
             controls
+            controlsList="nodownload nofullscreen noplaybackrate"
+            disablePictureInPicture
+            disableRemotePlayback
             playsInline
+            onPlay={() => onPlayingChange(true)}
+            onPause={() => onPlayingChange(false)}
+            onEnded={() => onPlayingChange(false)}
+            aria-label="Sample ngaroling video"
           />
-          <span className="absolute left-3 top-3 rounded-full bg-christmas px-2.5 py-1 text-xs font-bold text-white">
-            <i className="fa-solid fa-gift mr-1" /> Karoling na!
-          </span>
-        </div>
+          <span className="pointer-events-none absolute left-3 top-3 rounded-full bg-red-600 px-3 py-1.5 text-xs font-bold text-white shadow-lg">
+        <i className="fa-solid fa-tree mr-1" aria-hidden="true" />
+        Paskong Pinoy!
+      </span>
+      </div>
 
-        <div className="mt-5 px-1">
-          <p className="text-xs font-semibold uppercase tracking-wider text-christmas">
-            AWIT, SAYA, AT PAMASKONG PINOY
-          </p>
-          <p className="mt-2 text-xl font-bold leading-tight text-forest">
-            Pasko na naman, tara't magsaya!
-          </p>
-          <p className="mt-4 border-t border-dashed border-forest/20 pt-3 text-sm font-medium text-ink/60">
-           May dalang awit, saya, at pagmamahal ngayong Kapaskuhan. Maligayang Pasko!
-          </p>
-        </div>
+      <div className="mt-5 px-1">
+        <p className="text-xs font-bold uppercase tracking-wider text-amber-600">
+          AWIT, SAYA, AT SAYA NG PASKONG PINOY
+        </p>
+
+        <p className="mt-2 text-xl font-extrabold leading-tight text-forest">
+           Ikalat ang saya ng Pasko, kahit saan ka man!
+        </p>
+
+        <p className="mt-3 text-sm leading-relaxed text-ink/70">
+          Kahit magkakalayo, ipagdiwang pa rin ang diwa ng Pasko\! Gumawa ng virtual caroling page, 
+          mag-upload ng video, at ibahagi ang GCash QR code upang maghatid ng saya at pagmamahal.
+        </p>
+
+        <p className="mt-4 border-t border-dashed border-forest/20 pt-3 text-sm font-semibold text-red-600">
+          <i className="fa-solid fa-star mr-1" aria-hidden="true" />
+          Isang awit, isang ngiti, isang masayang Pasko!
+        </p>
+      </div>
       </div>
     </div>
   );
 }
 
-function Hero() {
+function Hero({ onPlayingChange }) {
   return (
     <section className="relative overflow-hidden bg-forest text-cream">
       <div className="container-page grid items-center gap-16 pb-24 pt-12 lg:grid-cols-[1.1fr_0.9fr] lg:pt-16">
         <div>
           <h1 className="rise-in mt-8 text-[clamp(2rem,4.5vw,3rem)] font-bold leading-[1.1] tracking-[-0.02em]">
-           Ngayong Pasko Kahit online, may <span className="text-gold">pamasko!</span>
+            Ngayong Pasko Kahit online, may <span className="text-gold">pamasko!</span>
           </h1>
           <p className="rise-in-2 mt-6 max-w-xl font-display text-base font-medium leading-relaxed text-cream/85 sm:text-lg">
             Ipakita ang inyong galing sa pagkanta ng mga awiting pamasko! Gumawa ng sarili ninyong virtual na pangangaroling, ibahagi ang link sa inyong pamilya at mga kaibigan, at makatanggap ng pamasko sa pamamagitan ng GCash.
           </p>
           <div className="rise-in-2 mt-9">
-            <Button to="/create" size="md">Gumawa ng Karoling</Button>
+            <Button to="/create" size="md">Create a Karoling</Button>
           </div>
           <p className="mt-2 text-xs font-sans text-cream/70">
-           i-click lang ang button para maka-create agad!
+            I-click lang ang button para makapag-create agad!
           </p>
         </div>
 
-        <PreviewCard />
+        <PreviewCard onPlayingChange={onPlayingChange} />
       </div>
     </section>
   );
@@ -92,7 +135,7 @@ function HowItWorks() {
         <div className="max-w-xl">
           <p className="text-xs font-bold uppercase tracking-wider text-christmas">Paano ito gumagana</p>
           <h2 className="mt-3 text-lg font-bold leading-[1.2] tracking-[-0.01em] text-forest sm:text-3xl">
-           Tatlong Simpleng Hakbang para Makapag-umpisa sa Klik-Karoling.
+            Tatlong Simpleng Hakbang para Makapag-umpisa sa Klik-Karoling.
           </h2>
         </div>
 
@@ -130,10 +173,11 @@ function Tradition() {
       <div className="container-page grid items-center gap-14 md:grid-cols-2">
         <div>
           <h2 className="text-2xl font-bold leading-[1.2] tracking-[-0.01em] text-cream sm:text-3xl">
-            Tradisyon na abot <span className="text-gold">ng lahat.</span>
+            Tradition na abot <span className="text-gold">ng lahat.</span>
           </h2>
           <p className="mt-6 max-w-lg text-base font-display leading-relaxed text-cream/80 sm:text-lg">
-            Ang pangangaroling ay isa sa mga pinakamasayang tradisyon tuwing Pasko sa Pilipinas. Sa pamamagitan ng Klik-Karoling, maibabahagi ninyo ang inyong mga awiting Pamasko sa mga kamag-anak na nasa ibang bansa, mga kapitbahay na malayo man ang tahanan, at mga mahal sa buhay na hindi makadalo sa inyong pagtatanghal. Sa isang pindot, maihahatid ninyo ang saya, pagmamahal, at diwa ng Pasko saan mang panig ng mundo.            </p>
+            Ang pangangaroling ay isa sa mga pinakamasayang tradisyon tuwing Pasko sa Pilipinas. Sa pamamagitan ng Klik-Karoling, maibabahagi ninyo ang inyong mga awiting Pamasko sa mga kamag-anak na nasa ibang bansa, mga kapitbahay na malayo man ang tahanan, at mga mahal sa buhay na hindi makadalo sa inyong pagtatanghal. Sa isang pindot, maihahatid ninyo ang saya, pagmamahal, at diwa ng Pasko saan mang panig ng mundo.
+          </p>
         </div>
 
         <div className="flex justify-center md:justify-end">
@@ -145,13 +189,18 @@ function Tradition() {
 }
 
 export default function Landing() {
+  // While the preview video plays, the snow layer is hidden so it doesn't compete for rendering.
+  const [previewPlaying, setPreviewPlaying] = useState(false);
+
   return (
     <div className="relative font-display">
-      <Hero />
+      <Hero onPlayingChange={setPreviewPlaying} />
       <HowItWorks />
       <Tradition />
-      {/* Covers the full landing page. Rendered last so the snow falls over every section. */}
-      <FallingSnow className="absolute inset-0" duration={200} />
+      {/* Full-screen snow layer, fixed to the viewport on every device. Hidden during preview playback. */}
+      <div className={previewPlaying ? 'hidden' : undefined}>
+        <FallingSnow />
+      </div>
     </div>
   );
 }

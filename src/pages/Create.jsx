@@ -1,26 +1,30 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Button from '../components/Button';
 import FileDropzone from '../components/FileDropzone';
+import PasswordInput from '../components/PasswordInput';
 import ProgressBar from '../components/ProgressBar';
 import { useToast } from '../components/Toast';
 import { useCreateNgaroling } from '../hooks/useCreateNgaroling';
 import { useObjectUrl } from '../hooks/useObjectUrl';
 import { LIMITS } from '../config';
 import { cleanText, validateQr, validateVideo } from '../lib/validation';
+import { probeVideo } from '../lib/videoProbe';
 
 const STAGE_LABEL = {
-  init: 'Inihahanda ang inyong pahina…',
-  video: 'Ina-upload ang video…',
-  qr: 'Ina-upload ang GCash QR code…',
-  finalize: 'Ginagawa ang inyong link…',
+  init: 'Preparing your page…',
+  video: 'Uploading video…',
+  qr: 'Uploading GCash QR code…',
+  finalize: 'Creating your link…',
 };
 
 const REQUIREMENTS = [
-  'Video: MP4, MOV, o WebM, hanggang 150 MB',
-  'GCash QR: PNG o JPG, hanggang 5 MB',
-  'Walang kailangang account',
+  'Video: MP4, MOV, or WebM, up to 150 MB',
+  'GCash QR: PNG or JPG, up to 5 MB',
+  'No account needed',
 ];
+
+const PASSWORD_MIN = 10;
 
 /**
  * One numbered step of the form.
@@ -41,6 +45,37 @@ function Step({ number, title, children }) {
   );
 }
 
+const VIDEO_NOTICE = {
+  checking: { tone: 'info', text: 'Checking the video…' },
+  'no-picture': {
+    tone: 'warn',
+    text: 'This browser cannot show the video picture, only the sound. This usually happens with HEVC (H.265) video from iPhones. Export the video as MP4 (H.264), or set your camera to "Most Compatible". You can still upload it, but not everyone may be able to watch it.',
+  },
+  error: {
+    tone: 'warn',
+    text: 'This browser cannot read this video. Try an MP4 (H.264) file.',
+  },
+  unknown: {
+    tone: 'info',
+    text: 'We cannot preview this video in this browser. You can still upload it.',
+  },
+};
+
+/** Warns the creator when their video may not show a picture for viewers. Does not block the upload. */
+function VideoNotice({ check }) {
+  const notice = VIDEO_NOTICE[check];
+  if (!notice) return null;
+  const tone = notice.tone === 'warn'
+    ? 'border-gold/60 bg-gold/15 text-ink'
+    : 'border-forest/15 bg-cream text-ink/75';
+  return (
+    <div role="status" className={`mt-4 flex gap-2.5 rounded-xl border p-3 text-xs leading-relaxed ${tone} lg:text-sm`}>
+      <i className={`fa-solid ${notice.tone === 'warn' ? 'fa-triangle-exclamation' : 'fa-circle-info'} mt-0.5 shrink-0 text-forest`} aria-hidden="true" />
+      <p>{notice.text}</p>
+    </div>
+  );
+}
+
 export default function Create() {
   const navigate = useNavigate();
   const toast = useToast();
@@ -49,12 +84,33 @@ export default function Create() {
   const [creatorName, setCreatorName] = useState('');
   const [greeting, setGreeting] = useState('');
   const [nameError, setNameError] = useState('');
+  const [password, setPassword] = useState('');
+  const [passwordError, setPasswordError] = useState('');
 
   const [video, setVideo] = useState(null);
   const [videoError, setVideoError] = useState('');
   const [qr, setQr] = useState(null);
   const [qrError, setQrError] = useState('');
   const videoUrl = useObjectUrl(video);
+  // Result of checking the chosen video in this browser: null, 'checking', 'ok', 'no-picture', 'error', or 'unknown'.
+  const [videoCheck, setVideoCheck] = useState(null);
+  const checkedFile = useRef(null);
+
+  useEffect(() => {
+    if (!video) {
+      setVideoCheck(null);
+      checkedFile.current = null;
+      return undefined;
+    }
+    checkedFile.current = video;
+    setVideoCheck('checking');
+    let active = true;
+    probeVideo(video).then((result) => {
+      // Ignore the result if the creator has already picked another file.
+      if (active && checkedFile.current === video) setVideoCheck(result);
+    });
+    return () => { active = false; };
+  }, [video]);
   const qrUrl = useObjectUrl(qr);
 
   const chooseVideo = (file) => {
@@ -68,32 +124,35 @@ export default function Create() {
     setQr(problem ? null : file);
   };
   const removeVideo = () => {
-    if (window.confirm('Tanggalin ang video na ito?')) setVideo(null);
+    if (window.confirm('Remove this video?')) setVideo(null);
   };
   const removeQr = () => {
-    if (window.confirm('Tanggalin ang QR code na ito?')) setQr(null);
+    if (window.confirm('Remove this QR code?')) setQr(null);
   };
 
   const submit = async (e) => {
     e.preventDefault();
     if (busy) return;
 
-    const nameProblem = creatorName.trim() ? '' : 'Pakilagay ang pangalan ng creator.';
-    const videoProblem = video ? '' : 'Mag-upload ng video ng inyong caroling.';
-    const qrProblem = qr ? '' : 'Mag-upload ng inyong GCash QR code.';
+    const nameProblem = creatorName.trim() ? '' : 'Please enter the creator name.';
+    const passwordProblem = password.length >= PASSWORD_MIN ? '' : `Use at least ${PASSWORD_MIN} characters for the password.`;
+    const videoProblem = video ? '' : 'Please upload your karoling video.';
+    const qrProblem = qr ? '' : 'Please upload your GCash QR code.';
     setNameError(nameProblem);
+    setPasswordError(passwordProblem);
     if (!video) setVideoError(videoProblem);
     if (!qr) setQrError(qrProblem);
-    if (nameProblem || videoProblem || qrProblem) return;
+    if (nameProblem || passwordProblem || videoProblem || qrProblem) return;
 
     const result = await run({
       creatorName: cleanText(creatorName, LIMITS.nameChars),
       greeting: cleanText(greeting, LIMITS.greetingChars),
+      password,
       video,
       qr,
     });
     if (result) {
-      toast('Handa na ang inyong ngaroling!');
+      toast('Your karoling is ready!');
       navigate(`/success/${result.slug}`, { replace: true, state: { manageToken: result.manageToken } });
     }
   };
@@ -105,7 +164,7 @@ export default function Create() {
         <header className="min-w-0 lg:flex lg:items-end lg:justify-between lg:gap-10">
           <div className="min-w-0">
             <h1 className="font-display text-2xl font-bold leading-tight tracking-[-0.02em] text-forest sm:text-3xl lg:text-4xl">
-              Gumawa ng iyong karoling
+              Gumawa ng iyong Ngaroling page
             </h1>
             <p className="mt-3 text-sm leading-relaxed text-ink/75 lg:text-base">
               Ilagay ang pangalan ng iyong grupo, i-upload ang video ng inyong ngaroling at GCash QR code, at agad mong makukuha ang sarili mong link na maaari mong ibahagi sa pamilya, kaibigan, at mga manonood!
@@ -133,15 +192,15 @@ export default function Create() {
         >
           {/* Steps: stacked on mobile, three equal columns on desktop */}
           <fieldset disabled={busy} className="min-w-0 space-y-5 lg:grid lg:grid-cols-3 lg:items-stretch lg:gap-8 lg:space-y-0">
-            <Step number="1" title="Impormasyon ng Creator">
+            <Step number="1" title="Creator Information">
               <label className="flex min-w-0 flex-col gap-1.5">
-                <span className="text-sm font-semibold text-ink">Pangalan ng Creator</span>
+                <span className="text-sm font-semibold text-ink">Creator Name</span>
                 <input
                   className="field py-3 lg:py-2.5"
                   value={creatorName}
                   maxLength={LIMITS.nameChars}
                   onChange={(e) => { setCreatorName(e.target.value); if (nameError) setNameError(''); }}
-                  placeholder="hal. Christmas Carolers"
+                  placeholder="e.g. Christmas Karolers"
                   aria-invalid={!!nameError}
                   aria-describedby={nameError ? 'name-error' : undefined}
                 />
@@ -150,33 +209,54 @@ export default function Create() {
                 )}
               </label>
 
+              <label className="flex min-w-0 flex-col gap-1.5">
+                <span className="text-sm font-semibold text-ink">Owner password</span>
+                <PasswordInput
+                  className="field py-3 lg:py-2.5"
+                  value={password}
+                  maxLength={72}
+                  autoComplete="new-password"
+                  onChange={(e) => { setPassword(e.target.value); if (passwordError) setPasswordError(''); }}
+                  placeholder={`At least ${PASSWORD_MIN} characters`}
+                  aria-invalid={!!passwordError}
+                  aria-describedby={passwordError ? 'password-error' : 'password-hint'}
+                />
+                {passwordError ? (
+                  <span id="password-error" role="alert" className="text-xs font-medium text-christmas">{passwordError}</span>
+                ) : (
+                  <span id="password-hint" className="text-[11px] text-ink/60">
+                    Use this to open your dashboard from any device. Keep it safe.
+                  </span>
+                )}
+              </label>
+
               {/* The greeting grows to fill the rest of the column, so the bottoms line up */}
               <label className="flex min-w-0 flex-col gap-1.5 lg:flex-1">
                 <span className="text-sm font-semibold text-ink">
-                  Pamaskong pagbati <span className="font-normal text-ink/50">(opsyonal)</span>
+                  Christmas greeting <span className="font-normal text-ink/50">(optional)</span>
                 </span>
                 <textarea
                   className="field min-h-[96px] resize-y py-3 lg:min-h-[140px] lg:flex-1 lg:py-2.5"
                   rows={4}
-                  placeholder="Isulat ang inyong pagbati…"
+                  placeholder="Write your greeting…"
                   value={greeting}
                   maxLength={LIMITS.greetingChars}
                   onChange={(e) => setGreeting(e.target.value)}
                 />
                 <span className="text-[11px] text-ink/60">
-                  Ito ang mensaheng mababasa ng inyong mga manonood. Iwanang blangko kung nais gamitin ang default na pagbati.
+                  This message is shown to your viewers. Leave it blank to use the default greeting.
                 </span>
               </label>
             </Step>
 
-            <Step number="2" title="Video ng Ngaroling">
+            <Step number="2" title="Ngaroling Video">
               {/* On desktop the dropzone stretches to fill the column */}
               <div className="lg:flex lg:flex-1 lg:flex-col [&>*]:flex-1">
                 <FileDropzone
                   id="video-input"
-                  label="Video ng inyong karoling"
+                  label="Your karoling video"
                   buttonLabel="Upload Video"
-                  hint="MP4, MOV, o WebM. Hanggang 150 MB."
+                  hint="MP4, MOV, or WebM. Up to 150 MB."
                   accept="video/mp4,video/quicktime,video/webm,.mp4,.mov,.webm"
                   kind="video"
                   file={video}
@@ -187,15 +267,16 @@ export default function Create() {
                   onRemove={removeVideo}
                 />
               </div>
+              {videoCheck && videoCheck !== 'ok' && <VideoNotice check={videoCheck} />}
             </Step>
 
             <Step number="3" title="GCash QR Code">
               <div className="lg:flex lg:flex-1 lg:flex-col [&>*]:flex-1">
                 <FileDropzone
                   id="qr-input"
-                  label="Inyong GCash QR code"
+                  label="Your GCash QR code"
                   buttonLabel="Upload QR"
-                  hint="PNG, JPG, o JPEG. Hanggang 5 MB."
+                  hint="PNG, JPG, or JPEG. Up to 5 MB."
                   accept="image/png,image/jpeg,.png,.jpg,.jpeg"
                   kind="image"
                   file={qr}
@@ -210,7 +291,7 @@ export default function Create() {
               <div className="flex gap-2.5 rounded-xl bg-cream p-3 text-xs leading-relaxed text-ink/75 lg:mt-auto lg:text-sm">
                 <i className="fa-solid fa-circle-info mt-0.5 shrink-0 text-forest" aria-hidden="true" />
                 <p>
-                  Lalabas ang QR code pagkatapos ng video para sa mga gustong magbigay ng pamasko. Hindi kami nagpoproseso ng bayad.                
+                  Lalabas ang QR code pagkatapos ng video para sa mga gustong magbigay ng pamasko. Hindi kami nagpoproseso ng bayad.
                 </p>
               </div>
             </Step>
@@ -221,7 +302,7 @@ export default function Create() {
               <p className="text-sm font-semibold text-forest">{STAGE_LABEL[stage]}</p>
               {(stage === 'init' || stage === 'video') && <ProgressBar value={progress.video} label="Video" />}
               {stage === 'qr' && <ProgressBar value={progress.qr} label="GCash QR code" />}
-              <p className="text-xs text-ink/60">Huwag isara ang pahina hanggang lumabas ang inyong link.</p>
+              <p className="text-xs text-ink/60">Don't close this page until your link appears.</p>
             </div>
           )}
 
@@ -242,7 +323,7 @@ export default function Create() {
                 Pribado ang pahina at maa-access lamang ng may hawak ng link.
               </p>
               <Button type="submit" size="md" disabled={busy} className="w-full lg:w-auto">
-                {busy ? 'Ginagawa…' : 'Continue'}
+                {busy ? 'Creating…' : 'Create karoling'}
               </Button>
             </div>
           </div>
