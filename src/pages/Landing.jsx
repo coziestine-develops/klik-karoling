@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import Button from '../components/Button';
 import ChristmasCard from '../components/ChristmasCard';
 import videoSrc from '../assets/xmas1.mp4';
@@ -23,7 +23,7 @@ const STEPS = [
 ];
 
 /** A polaroid-style preview of a sample caroling video. Download, picture-in-picture, and fullscreen are disabled. */
-function PreviewCard({ onPlayingChange }) {
+function PreviewCard() {
   const videoRef = useRef(null);
 
   useEffect(() => {
@@ -46,7 +46,6 @@ function PreviewCard({ onPlayingChange }) {
   }, []);
 
   return (
-    // z-10 keeps the card above the snow layer (z-[5]), so flakes never land on the video picture.
     <div className="relative z-10 mx-auto w-full max-w-[24rem] lg:ml-auto lg:mr-0">
       {/* Gold tape accent */}
       <div
@@ -67,42 +66,39 @@ function PreviewCard({ onPlayingChange }) {
             disablePictureInPicture
             disableRemotePlayback
             playsInline
-            onPlay={() => onPlayingChange(true)}
-            onPause={() => onPlayingChange(false)}
-            onEnded={() => onPlayingChange(false)}
             aria-label="Sample ngaroling video"
           />
           <span className="pointer-events-none absolute left-3 top-3 rounded-full bg-red-600 px-3 py-1.5 text-xs font-bold text-white shadow-lg">
-        <i className="fa-solid fa-tree mr-1" aria-hidden="true" />
-        Paskong Pinoy!
-      </span>
-      </div>
+            <i className="fa-solid fa-tree mr-1" aria-hidden="true" />
+            Paskong Pinoy!
+          </span>
+        </div>
 
-      <div className="mt-5 px-1">
-        <p className="text-xs font-bold uppercase tracking-wider text-amber-600">
-          AWIT, SAYA, AT SAYA NG PASKONG PINOY
-        </p>
+        <div className="mt-5 px-1">
+          <p className="text-xs font-bold uppercase tracking-wider text-amber-600">
+            AWIT, SAYA, AT SAYA NG PASKONG PINOY
+          </p>
 
-        <p className="mt-2 text-xl font-extrabold leading-tight text-forest">
-           Ikalat ang saya ng Pasko, kahit saan ka man!
-        </p>
+          <p className="mt-2 text-xl font-extrabold leading-tight text-forest">
+            Ikalat ang saya ng Pasko, kahit saan ka man!
+          </p>
 
-        <p className="mt-3 text-sm leading-relaxed text-ink/70">
-          Kahit magkakalayo, ipagdiwang pa rin ang diwa ng Pasko! Gumawa ng virtual caroling page, 
-          mag-upload ng video, at ibahagi ang GCash QR code upang maghatid ng saya at pagmamahal.
-        </p>
+          <p className="mt-3 text-sm leading-relaxed text-ink/70">
+            Kahit magkakalayo, ipagdiwang pa rin ang diwa ng Pasko! Gumawa ng virtual caroling page,
+            mag-upload ng video, at ibahagi ang GCash QR code upang maghatid ng saya at pagmamahal.
+          </p>
 
-        <p className="mt-4 border-t border-dashed border-forest/20 pt-3 text-sm font-semibold text-red-600">
-          <i className="fa-solid fa-star mr-1" aria-hidden="true" />
-          Isang awit, isang ngiti, isang masayang Pasko!
-        </p>
-      </div>
+          <p className="mt-4 border-t border-dashed border-forest/20 pt-3 text-sm font-semibold text-red-600">
+            <i className="fa-solid fa-star mr-1" aria-hidden="true" />
+            Isang awit, isang ngiti, isang masayang Pasko!
+          </p>
+        </div>
       </div>
     </div>
   );
 }
 
-function Hero({ onPlayingChange }) {
+function Hero() {
   return (
     <section className="relative overflow-hidden bg-forest text-cream">
       <div className="container-page grid items-center gap-16 pb-24 pt-12 lg:grid-cols-[1.1fr_0.9fr] lg:pt-16">
@@ -121,7 +117,7 @@ function Hero({ onPlayingChange }) {
           </p>
         </div>
 
-        <PreviewCard onPlayingChange={onPlayingChange} />
+        <PreviewCard />
       </div>
     </section>
   );
@@ -188,18 +184,11 @@ function Tradition() {
 }
 
 export default function Landing() {
-  // While the preview video plays, the snow layer is hidden so it doesn't compete for rendering.
-  const [previewPlaying, setPreviewPlaying] = useState(false);
-
   return (
     <div className="relative font-display">
-      <Hero onPlayingChange={setPreviewPlaying} />
+      <Hero />
       <HowItWorks />
       <Tradition />
-      {/* Full-screen snow layer, fixed to the viewport on every device. Hidden during preview playback. */}
-      <div className={previewPlaying ? 'hidden' : undefined}>
-        <FallingSnow />
-      </div>
     </div>
   );
 }
