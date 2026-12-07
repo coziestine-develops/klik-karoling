@@ -38,14 +38,14 @@ export function useCreateNgaroling() {
       step = 'video';
       setStage('video');
       const v = init.uploads.video;
-      await uploadWithProgress(signedUploadUrl(v.bucket, v.path, v.token), video, videoType, (f) =>
+      await uploadWithRetry(signedUploadUrl(v.bucket, v.path, v.token), video, videoType, (f) =>
         setProgress((p) => ({ ...p, video: f })),
       );
 
       step = 'qr';
       setStage('qr');
       const q = init.uploads.qr;
-      await uploadWithProgress(signedUploadUrl(q.bucket, q.path, q.token), qr, qrType, (f) =>
+      await uploadWithRetry(signedUploadUrl(q.bucket, q.path, q.token), qr, qrType, (f) =>
         setProgress((p) => ({ ...p, qr: f })),
       );
 
