@@ -1,6 +1,7 @@
 export const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL;
 export const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY;
-export const FUNCTIONS_URL = `${SUPABASE_URL}/functions/v1`;
+// Function calls go through the Vercel rewrite in vercel.json, so the browser never makes a cross-origin request.
+export const FUNCTIONS_URL = '/fn';
 export const STORAGE_URL = `${SUPABASE_URL}/storage/v1`;
 
 export const LIMITS = {
