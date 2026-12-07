@@ -12,7 +12,8 @@ const FALLBACK = 'Something went wrong. Please try again.';
 
 /** Calls an Edge Function with the public anon key. The service-role key never leaves the server. */
 export async function callFunction(name, body = {}, method = 'POST', query) {
-  const url = new URL(`${FUNCTIONS_URL}/${name}`);
+  // FUNCTIONS_URL is a relative path ("/fn"), so the current site is needed as the base.
+  const url = new URL(`${FUNCTIONS_URL}/${name}`, window.location.origin);
   if (query) Object.entries(query).forEach(([k, v]) => url.searchParams.set(k, v));
 
   let response;
