@@ -47,17 +47,22 @@ export function signedUploadUrl(bucket, path, token) {
   return `${STORAGE_URL}/object/upload/sign/${bucket}/${path}?token=${encodeURIComponent(token)}`;
 }
 
+const MB = 1024 * 1024;
+
 /**
  * Uploads through a signed URL and reports progress. XHR is used because fetch has no upload progress.
  * contentType is the MIME type the server accepted (see resolveMime), not the browser's raw value.
+ * TEMPORARY DIAGNOSTIC: failure messages include how much was sent, to find the phone problem.
  */
 export function uploadWithProgress(url, file, contentType, onProgress) {
   return new Promise((resolve, reject) => {
     const xhr = new XMLHttpRequest();
+    let sent = 0;
     xhr.open('PUT', url, true);
     // The signed URL carries its own token, so only Content-Type is needed.
     xhr.setRequestHeader('Content-Type', contentType);
     xhr.upload.onprogress = (e) => {
+      sent = e.loaded;
       if (e.lengthComputable) onProgress(e.loaded / e.total);
     };
     xhr.onload = () => {
@@ -66,12 +71,22 @@ export function uploadWithProgress(url, file, contentType, onProgress) {
         resolve();
       } else {
         if (import.meta.env.DEV) console.error('[upload] HTTP', xhr.status, xhr.responseText);
-        reject(new ApiError('The upload did not finish. Please try again.', xhr.status));
+        reject(
+          new ApiError(
+            `The upload did not finish (server ${xhr.status}). [sent ${(sent / MB).toFixed(1)} of ${(file.size / MB).toFixed(1)} MB]`,
+            xhr.status,
+          ),
+        );
       }
     };
     xhr.onerror = () => {
       if (import.meta.env.DEV) console.error('[upload] network error or blocked request');
-      reject(new ApiError('Upload failed. Check your connection.', 0));
+      reject(
+        new ApiError(
+          `Upload failed. Check your connection. [sent ${(sent / MB).toFixed(1)} of ${(file.size / MB).toFixed(1)} MB, type ${contentType || 'none'}]`,
+          0,
+        ),
+      );
     };
     xhr.ontimeout = () =>
       reject(new ApiError('The upload took too long. Try a smaller video or a stronger connection.', 0));
