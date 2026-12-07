@@ -55,8 +55,8 @@ export function uploadWithProgress(url, file, contentType, onProgress) {
   return new Promise((resolve, reject) => {
     const xhr = new XMLHttpRequest();
     xhr.open('PUT', url, true);
-    xhr.setRequestHeader('apikey', SUPABASE_ANON_KEY);
-    xhr.setRequestHeader('x-upsert', 'false');
+    // The signed URL carries its own token, so only Content-Type is needed.
+    // Fewer custom headers means fewer CORS preflight checks, which matters on mobile.
     xhr.setRequestHeader('Content-Type', contentType);
     xhr.upload.onprogress = (e) => {
       if (e.lengthComputable) onProgress(e.loaded / e.total);
@@ -70,7 +70,13 @@ export function uploadWithProgress(url, file, contentType, onProgress) {
         reject(new ApiError('The upload did not finish. Please try again.', xhr.status));
       }
     };
-    xhr.onerror = () => reject(new ApiError('Upload failed. Check your connection.', 0));
+    xhr.onerror = () => {
+      if (import.meta.env.DEV) console.error('[upload] network error or blocked request');
+      reject(new ApiError('Upload failed. Check your connection.', 0));
+    };
+    xhr.ontimeout = () =>
+      reject(new ApiError('The upload took too long. Try a smaller video or a stronger connection.', 0));
+    xhr.timeout = 10 * 60 * 1000; // 10 minutes, for large videos on slow mobile data
     xhr.send(file);
   });
 }
