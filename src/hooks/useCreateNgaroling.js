@@ -1,5 +1,5 @@
 import { useCallback, useRef, useState } from 'react';
-import { ApiError, callFunction, signedUploadUrl, uploadWithProgress } from '../lib/api';
+import { ApiError, callFunction, signedUploadUrl, uploadWithRetry } from '../lib/api';
 import { resolveMime } from '../lib/validation';
 import { savePage } from '../lib/creatorPages';
 

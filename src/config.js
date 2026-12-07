@@ -1,8 +1,8 @@
 export const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL;
 export const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY;
-// Function and storage calls go through the Vercel rewrites in vercel.json, so the browser never makes a cross-origin request.
+// Function calls go through the Vercel rewrite in vercel.json. Uploads go straight to Supabase Storage.
 export const FUNCTIONS_URL = '/fn';
-export const STORAGE_URL = '/st';
+export const STORAGE_URL = `${SUPABASE_URL}/storage/v1`;
 
 export const LIMITS = {
   videoBytes: 150 * 1024 * 1024,

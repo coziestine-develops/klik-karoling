@@ -56,7 +56,6 @@ export function uploadWithProgress(url, file, contentType, onProgress) {
     const xhr = new XMLHttpRequest();
     xhr.open('PUT', url, true);
     // The signed URL carries its own token, so only Content-Type is needed.
-    // Fewer custom headers means fewer CORS preflight checks, which matters on mobile.
     xhr.setRequestHeader('Content-Type', contentType);
     xhr.upload.onprogress = (e) => {
       if (e.lengthComputable) onProgress(e.loaded / e.total);
@@ -79,4 +78,24 @@ export function uploadWithProgress(url, file, contentType, onProgress) {
     xhr.timeout = 10 * 60 * 1000; // 10 minutes, for large videos on slow mobile data
     xhr.send(file);
   });
+}
+
+/**
+ * Same as uploadWithProgress, but retries when the connection drops (status 0), which is the usual
+ * result of a phone locking its screen or switching apps mid-upload. Server rejections are not retried.
+ */
+export async function uploadWithRetry(url, file, contentType, onProgress, attempts = 3) {
+  let lastError;
+  for (let attempt = 1; attempt <= attempts; attempt++) {
+    try {
+      await uploadWithProgress(url, file, contentType, onProgress);
+      return;
+    } catch (err) {
+      lastError = err;
+      if (err.status !== 0 || attempt === attempts) break;
+      onProgress(0); // Restart the progress bar for the new attempt.
+      await new Promise((resolve) => setTimeout(resolve, 1500 * attempt));
+    }
+  }
+  throw lastError;
 }
