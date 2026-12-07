@@ -1,9 +1,16 @@
-// Browser origins allowed to call the functions, comma-separated.
-// Example: ALLOWED_ORIGINS=https://your-app.vercel.app,http://localhost:5173
-const ORIGINS = (Deno.env.get('ALLOWED_ORIGINS') ?? '')
-  .split(',')
-  .map((s) => s.trim())
-  .filter(Boolean);
+// Browser origins allowed to call the functions.
+// The production site is always included, so CORS works even if the ALLOWED_ORIGINS secret is missing.
+// Extra origins (for example http://localhost:5173 or a preview URL) can be added with the secret,
+// comma-separated: ALLOWED_ORIGINS=https://preview.vercel.app,http://localhost:5173
+const BUILT_IN_ORIGINS = ['https://klik-karoling.vercel.app'];
+
+const ORIGINS = [
+  ...BUILT_IN_ORIGINS,
+  ...(Deno.env.get('ALLOWED_ORIGINS') ?? '')
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean),
+];
 
 const BASE_HEADERS = {
   'Access-Control-Allow-Headers': 'apikey, authorization, x-client-info, content-type',
