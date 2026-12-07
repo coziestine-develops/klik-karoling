@@ -5,6 +5,10 @@
       "destination": "https://fyrfxujpbflbrgounxxh.supabase.co/functions/v1/:path*"
     },
     {
+      "source": "/st/:path*",
+      "destination": "https://fyrfxujpbflbrgounxxh.supabase.co/storage/v1/:path*"
+    },
+    {
       "source": "/n/:slug",
       "has": [
         {
