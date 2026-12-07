@@ -1,13 +1,11 @@
 import styled from 'styled-components';
-import { OutlineGift, Snowfall } from './Decorations';
+import { OutlineGift } from './Decorations';
 
 /** Flip card. The front shows the gift, and hovering rolls up a red greeting panel. */
 const ChristmasCard = () => {
   return (
     <StyledWrapper>
       <div className="card">
-        <Snowfall count={18} />
-
         <div className="card__front">
           <div className="card__visual">
             <OutlineGift className="card__gift" />

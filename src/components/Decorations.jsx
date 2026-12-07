@@ -1,37 +1,10 @@
-import { useId, useMemo } from 'react';
+import { useId } from 'react';
 import bellImg from '../assets/christmas-bell.png';
 
 const INK = '#0B2A20';
 const RED = '#C8102E';
 const GOLD = '#F2B632';
 const CREAM = '#FFF7E8';
-
-/** Falling snow. CSS only, and hidden when the user prefers reduced motion. */
-export function Snowfall({ count = 24, className = '' }) {
-  const flakes = useMemo(
-    () =>
-      Array.from({ length: count }, (_, i) => ({
-        id: i,
-        left: `${(i * 37) % 100}%`,
-        size: 4 + ((i * 7) % 6),
-        dur: `${9 + ((i * 3) % 8)}s`,
-        delay: `${-((i * 1.7) % 12)}s`,
-        drift: `${((i % 5) - 2) * 16}px`,
-      })),
-    [count],
-  );
-  return (
-    <div aria-hidden="true" className={`pointer-events-none absolute inset-0 overflow-hidden ${className}`}>
-      {flakes.map((f) => (
-        <span
-          key={f.id}
-          className="snowflake"
-          style={{ left: f.left, width: f.size, height: f.size, '--dur': f.dur, '--delay': f.delay, '--drift': f.drift }}
-        />
-      ))}
-    </div>
-  );
-}
 
 /* ---------- String lights ---------- */
 

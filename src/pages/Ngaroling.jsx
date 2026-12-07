@@ -4,7 +4,6 @@ import Button from '../components/Button';
 import GiftPopup from '../components/GiftPopup';
 import StatusView from '../components/StatusView';
 import { BellMark } from '../components/Decorations';
-import FallingSnow from '../components/FallingSnow';
 import { useNgaroling } from '../hooks/useNgaroling';
 import { callFunction } from '../lib/api';
 
@@ -62,7 +61,6 @@ export default function Ngaroling() {
 
   const shell = (children) => (
     <div className="relative flex min-h-screen flex-col overflow-hidden bg-forest-night text-cream">
-      <FallingSnow />
       <header className="relative z-10 container-page flex items-center justify-between py-5">
         <Link to="/" className="flex items-center gap-2.5">
           <BellMark className="h-8 w-8" />
@@ -110,8 +108,8 @@ export default function Ngaroling() {
       </div>
 
       <div className="text-center">
-        <h1 className="mt-3 text-2xl font-extrabold leading-tight sm:text-5xl">
-          <span className="block whitespace-nowrap">Maligayang Pasko</span>
+        <h1 className="mt-3 text-2xl font-extrabold leading-tight sm:text-4xl md:text-5xl lg:text-6xl">
+          <span className="block sm:whitespace-nowrap">Maligayang Pasko</span>
           <span className="block break-words">from {data.creatorName}!</span>
         </h1>
         {data.greeting && (

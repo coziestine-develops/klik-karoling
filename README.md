@@ -195,10 +195,9 @@ The API uses the same two Vercel variables as the rest of the app, so there is n
 - Dashboard tokens are saved per device. Opening a dashboard on a different device needs the full dashboard link from the success page.
 - Facebook sharing uses the public sharer URL. Messenger on desktop needs `VITE_FB_APP_ID`.
 
-## Video and snow
+## Video
 
 - **HEVC videos.** iPhones record HEVC (H.265) `.mov` files by default. Many desktop browsers play the sound but show a black box for these. The creator sees a warning on the Create page when their browser cannot show the picture. The watch page shows a clear message with an "Buksan ang Video" link and the gift button, instead of a black box.
-- **Snow.** A full-screen layer fixed to the viewport. The number of flakes depends on screen width (36 on phones, 64 on larger screens). Each flake has a faint outline so it shows on cream and green sections. Users with "reduce motion" enabled see the snow in place without the falling animation.
 
 ## Testing
 

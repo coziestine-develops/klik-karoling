@@ -1,4 +1,4 @@
-"""Landing page video check: poster shows, click plays the video, and the card sits above the snow layer. Needs the app on BASE_URL (default http://localhost:4173)."""
+"""Landing page video check: poster shows and click plays the video. Needs the app on BASE_URL (default http://localhost:4173)."""
 import os
 from playwright.sync_api import sync_playwright
 with sync_playwright() as p:
@@ -18,8 +18,6 @@ with sync_playwright() as p:
         pg.mouse.click(box['x'], box['y']); pg.wait_for_timeout(1500)
         st = pg.evaluate("() => { const v=document.querySelector('section video'); return {t:v.currentTime, paused:v.paused}; }")
         results.append((label+': click plays video', st['t']>0.5 and not st['paused']))
-        z = pg.evaluate("() => { const card=document.querySelector('section video').closest('.z-10'); const snow=document.querySelector('.snow-flake').parentElement; return {card: !!card, cardZ: card && getComputedStyle(card).zIndex, snowZ: getComputedStyle(snow).zIndex}; }")
-        results.append((label+': card above snow '+str(z), z['card'] and int(z['cardZ'])>int(z['snowZ'])))
         pg.screenshot(path=f'/tmp/landing-{label}.png')
         ctx.close()
     for n,ok in results: print('PASS' if ok else 'FAIL', n)

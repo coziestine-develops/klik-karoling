@@ -31,9 +31,9 @@ const PASSWORD_MIN = 10;
  * Mobile: each step is its own rounded card.
  * Desktop: steps are equal-height flex columns, so all three line up at the top and bottom.
  */
-function Step({ number, title, children }) {
+function Step({ number, title, children, className = '' }) {
   return (
-    <fieldset className="min-w-0 space-y-4 rounded-2xl bg-white p-4 shadow-[4px_4px_0_#103C2E] lg:flex lg:flex-col lg:gap-5 lg:space-y-0 lg:rounded-none lg:bg-transparent lg:p-0 lg:shadow-none">
+    <fieldset className={`min-w-0 space-y-4 rounded-2xl bg-white p-4 md:p-5 shadow-[4px_4px_0_#103C2E] lg:flex lg:flex-col lg:gap-5 lg:space-y-0 lg:rounded-none lg:bg-transparent lg:p-0 lg:shadow-none ${className}`}>
       <legend className="flex w-full items-center gap-3 border-b border-forest/10 pb-3 lg:gap-2.5">
         <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border-2 border-forest bg-gold text-sm font-bold text-forest shadow-[2px_2px_0_#103C2E] lg:h-7 lg:w-7 lg:rounded-lg lg:text-xs">
           {number}
@@ -191,7 +191,7 @@ export default function Create() {
           className="mt-8 min-w-0 pb-32 lg:mt-10 lg:rounded-2xl lg:border-2 lg:border-forest lg:bg-white lg:p-8 lg:pb-8 lg:shadow-card"
         >
           {/* Steps: stacked on mobile, three equal columns on desktop */}
-          <fieldset disabled={busy} className="min-w-0 space-y-5 lg:grid lg:grid-cols-3 lg:items-stretch lg:gap-8 lg:space-y-0">
+          <fieldset disabled={busy} className="min-w-0 space-y-5 md:grid md:grid-cols-2 md:items-stretch md:gap-6 md:space-y-0 lg:grid-cols-3 lg:gap-8">
             <Step number="1" title="Creator Information">
               <label className="flex min-w-0 flex-col gap-1.5">
                 <span className="text-sm font-semibold text-ink">Creator Name</span>
@@ -270,7 +270,7 @@ export default function Create() {
               {videoCheck && videoCheck !== 'ok' && <VideoNotice check={videoCheck} />}
             </Step>
 
-            <Step number="3" title="GCash QR Code">
+            <Step number="3" title="GCash QR Code" className="md:col-span-2 lg:col-span-1">
               <div className="lg:flex lg:flex-1 lg:flex-col [&>*]:flex-1">
                 <FileDropzone
                   id="qr-input"

@@ -44,7 +44,7 @@ export default function Success() {
     <section className="container-page py-12 md:py-16">
       <div className="flex flex-col items-center text-center">
         <BellMark className="h-16 w-16" />
-        <h1 className="mt-5 px-2 text-[22px] font-extrabold leading-tight text-forest sm:text-3xl md:text-4xl">
+        <h1 className="mt-5 px-2 text-[22px] font-extrabold leading-tight text-forest sm:text-3xl md:text-4xl lg:text-5xl">
           Handa na ang iyong
           <br />
           Klik-Karoling!
@@ -54,7 +54,7 @@ export default function Success() {
         </p>
       </div>
 
-      <div className="mt-12 grid gap-8 lg:grid-cols-[1.25fr_0.75fr]">
+      <div className="mt-10 grid gap-8 md:mt-12 lg:grid-cols-[1.25fr_0.75fr] lg:gap-10">
         <div className="space-y-6">
           <div className="rounded-3xl bg-white p-7 shadow-card sm:p-9">
             <h2 className="text-xl font-bold text-forest">Link ng inyong karoling</h2>

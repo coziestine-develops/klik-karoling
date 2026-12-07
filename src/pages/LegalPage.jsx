@@ -8,7 +8,7 @@ export default function LegalPage({
   title,
   children,
   card = false,
-  titleSize = 'text-4xl sm:text-5xl',
+  titleSize = 'text-4xl sm:text-5xl lg:text-6xl',
   textSize = 'text-[16px]',
 }) {
   // Text colors depend on the background: light text on the dark card, dark text on the cream page.

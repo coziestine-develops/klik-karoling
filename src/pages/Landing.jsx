@@ -1,7 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import Button from '../components/Button';
 import ChristmasCard from '../components/ChristmasCard';
-import FallingSnow from '../components/FallingSnow';
 import videoSrc from '../assets/xmas1.mp4';
 import posterSrc from '../assets/caroling-poster.jpg';
 
@@ -24,7 +23,7 @@ const STEPS = [
 ];
 
 /** A polaroid-style preview of a sample caroling video. Download, picture-in-picture, and fullscreen are disabled. */
-function PreviewCard({ onPlayingChange }) {
+function PreviewCard() {
   const videoRef = useRef(null);
 
   useEffect(() => {
@@ -47,7 +46,6 @@ function PreviewCard({ onPlayingChange }) {
   }, []);
 
   return (
-    // z-10 keeps the card above the snow layer (z-[5]), so flakes never land on the video picture.
     <div className="relative z-10 mx-auto w-full max-w-[24rem] lg:ml-auto lg:mr-0">
       {/* Gold tape accent */}
       <div
@@ -68,9 +66,6 @@ function PreviewCard({ onPlayingChange }) {
             disablePictureInPicture
             disableRemotePlayback
             playsInline
-            onPlay={() => onPlayingChange(true)}
-            onPause={() => onPlayingChange(false)}
-            onEnded={() => onPlayingChange(false)}
             aria-label="Sample ngaroling video"
           />
           <span className="pointer-events-none absolute left-3 top-3 rounded-full bg-red-600 px-3 py-1.5 text-xs font-bold text-white shadow-lg">
@@ -103,15 +98,15 @@ function PreviewCard({ onPlayingChange }) {
   );
 }
 
-function Hero({ onPlayingChange }) {
+function Hero() {
   return (
     <section className="relative overflow-hidden bg-forest text-cream">
-      <div className="container-page grid items-center gap-16 pb-24 pt-12 lg:grid-cols-[1.1fr_0.9fr] lg:pt-16">
+      <div className="container-page grid items-center gap-16 pb-24 pt-12 lg:grid-cols-[1.1fr_0.9fr] lg:gap-20 lg:pt-16 xl:gap-24 xl:pt-24">
         <div>
-          <h1 className="rise-in mt-8 text-[clamp(2rem,4.5vw,3rem)] font-bold leading-[1.1] tracking-[-0.02em]">
+          <h1 className="rise-in mt-8 text-[clamp(2rem,5vw,3.75rem)] font-bold leading-[1.1] tracking-[-0.02em]">
             Ngayong Pasko Kahit online, may <span className="text-gold">pamasko!</span>
           </h1>
-          <p className="rise-in-2 mt-6 max-w-xl font-display text-base font-medium leading-relaxed text-cream/85 sm:text-lg">
+          <p className="rise-in-2 mt-6 max-w-xl font-display text-base font-medium leading-relaxed text-cream/85 sm:text-lg xl:text-xl">
             Ipakita ang inyong galing sa pagkanta ng mga awiting pamasko! Gumawa ng sarili ninyong virtual na pangangaroling, ibahagi ang link sa inyong pamilya at mga kaibigan, at makatanggap ng pamasko sa pamamagitan ng GCash.
           </p>
           <div className="rise-in-2 mt-9">
@@ -122,7 +117,7 @@ function Hero({ onPlayingChange }) {
           </p>
         </div>
 
-        <PreviewCard onPlayingChange={onPlayingChange} />
+        <PreviewCard />
       </div>
     </section>
   );
@@ -130,11 +125,11 @@ function Hero({ onPlayingChange }) {
 
 function HowItWorks() {
   return (
-    <section id="paano-ito-gumagana" className="scroll-mt-20 bg-cream py-20">
+    <section id="paano-ito-gumagana" className="scroll-mt-20 bg-cream py-14 md:py-20 xl:py-24">
       <div className="container-page">
         <div className="max-w-xl">
           <p className="text-xs font-bold uppercase tracking-wider text-christmas">Paano ito gumagana</p>
-          <h2 className="mt-3 text-lg font-bold leading-[1.2] tracking-[-0.01em] text-forest sm:text-3xl">
+          <h2 className="mt-3 text-lg font-bold leading-[1.2] tracking-[-0.01em] text-forest sm:text-3xl lg:text-4xl">
             Tatlong Simpleng Hakbang para Makapag-umpisa sa Klik-Karoling.
           </h2>
         </div>
@@ -169,10 +164,10 @@ function HowItWorks() {
 
 function Tradition() {
   return (
-    <section id="tradition" className="bg-christmas py-24">
+    <section id="tradition" className="bg-christmas py-16 md:py-24">
       <div className="container-page grid items-center gap-14 md:grid-cols-2">
         <div>
-          <h2 className="text-2xl font-bold leading-[1.2] tracking-[-0.01em] text-cream sm:text-3xl">
+          <h2 className="text-2xl font-bold leading-[1.2] tracking-[-0.01em] text-cream sm:text-3xl lg:text-4xl">
             Tradition na abot <span className="text-gold">ng lahat.</span>
           </h2>
           <p className="mt-6 max-w-lg text-base font-display leading-relaxed text-cream/80 sm:text-lg">
@@ -189,18 +184,11 @@ function Tradition() {
 }
 
 export default function Landing() {
-  // While the preview video plays, the snow layer is hidden so it doesn't compete for rendering.
-  const [previewPlaying, setPreviewPlaying] = useState(false);
-
   return (
     <div className="relative font-display">
-      <Hero onPlayingChange={setPreviewPlaying} />
+      <Hero />
       <HowItWorks />
       <Tradition />
-      {/* Full-screen snow layer, fixed to the viewport on every device. Hidden during preview playback. */}
-      <div className={previewPlaying ? 'hidden' : undefined}>
-        <FallingSnow />
-      </div>
     </div>
   );
 }

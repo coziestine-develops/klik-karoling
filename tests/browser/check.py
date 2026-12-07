@@ -1,5 +1,5 @@
 """
-Browser checks for video playback, the creator's video warning, and the snow layer.
+Browser checks for video playback and the creator's video warning.
 Needs Python Playwright and Chromium, a running app (BASE_URL), and a media server (MEDIA_URL) that
 serves test files with HTTP Range support. See README "Browser tests".
 

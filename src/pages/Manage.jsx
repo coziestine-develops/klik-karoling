@@ -231,7 +231,7 @@ export default function Manage() {
   const publicUrl = publicUrlFor(page.slug);
 
   return (
-    <section className="container-page py-8 sm:py-10 md:py-14">
+    <section className="container-page py-8 sm:py-10 md:py-14 lg:py-16">
       <div className="mx-auto w-full max-w-3xl space-y-6">
         <div className="flex justify-start">
           <Button variant="secondary" onClick={goBack}>
@@ -241,7 +241,7 @@ export default function Manage() {
         </div>
 
         <header className="text-center">
-          <h1 className="font-display text-3xl font-bold leading-tight tracking-[-0.02em] text-forest sm:text-4xl">
+          <h1 className="font-display text-3xl font-bold leading-tight tracking-[-0.02em] text-forest sm:text-4xl lg:text-5xl">
             I-manage ang Inyong Karoling
           </h1>
           <p className="mx-auto mt-2 max-w-md text-sm text-ink/75">
