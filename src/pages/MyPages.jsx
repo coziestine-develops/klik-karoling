@@ -187,7 +187,6 @@ export default function MyPages() {
         icon="fa-bell"
         title="There’s no karoling's here yet."
         body="Lalabas dito ang mga karoling na gagawin ninyo sa device na ito, kasama ang dashboard ng bawat isa."
-        action={<Button to="/create">Create a Karoling</Button>}
       />
     );
   }
