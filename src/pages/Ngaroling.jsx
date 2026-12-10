@@ -7,9 +7,6 @@ import { BellMark } from '../components/Decorations';
 import { useNgaroling } from '../hooks/useNgaroling';
 import { callFunction } from '../lib/api';
 
-/** Public storage URL that forces a file download (Supabase honors the download query parameter). */
-const downloadUrl = (url, filename) => `${url}${url.includes('?') ? '&' : '?'}download=${encodeURIComponent(filename)}`;
-
 /** Public caroling page. The gift popup opens only after the video's ended event fires. */
 export default function Ngaroling() {
   const { slug } = useParams();
@@ -102,7 +99,7 @@ export default function Ngaroling() {
 
   return shell(
     <div className="mx-auto w-full max-w-4xl">
-      {/* Back button: sits above the content with a small gap on phones */}
+      {/* Back button */}
       <div className="px-4 sm:px-6">
         <Button variant="christmas" onClick={goBack} className="px-4 py-2 text-sm">
           <i className="fa-solid fa-arrow-left mr-2" aria-hidden="true" />
@@ -110,7 +107,7 @@ export default function Ngaroling() {
         </Button>
       </div>
 
-      {/* Heading: stacked and centered. Font scales with screen width so it stays on two lines on phones */}
+      {/* Heading: font scales with screen width so it stays on two lines on phones */}
       <div className="mt-4 px-4 text-center sm:mt-6 sm:px-6">
         <h1 className="font-extrabold leading-tight text-[clamp(22px,6.5vw,36px)] lg:text-4xl">
           <span className="block whitespace-nowrap">Maligayang Pasko</span>
@@ -123,10 +120,10 @@ export default function Ngaroling() {
         )}
       </div>
 
-      {/* Video: full width on phones with no side padding. Rounded frame only from sm up */}
+      {/* Video: full width on phones, rounded frame from sm up. The video sizes to its own aspect ratio */}
       <div className="mt-6 sm:mt-10 sm:px-6">
         {playback === 'ok' ? (
-          <div className="overflow-hidden bg-black sm:rounded-3xl sm:border sm:border-gold/25 sm:shadow-card">
+          <div className="flex justify-center overflow-hidden bg-black sm:rounded-3xl sm:border sm:border-gold/25 sm:shadow-card">
             <video
               ref={videoRef}
               src={data.videoUrl}
@@ -139,7 +136,7 @@ export default function Ngaroling() {
               onError={onVideoError}
               onPlay={onPlay}
               onEnded={onEnded}
-              className="mx-auto block h-auto max-h-[70vh] w-full object-contain"
+              className="block h-auto w-auto max-h-[75vh] max-w-full"
               aria-label="Video ng caroling"
             />
           </div>
@@ -167,7 +164,7 @@ export default function Ngaroling() {
         )}
       </div>
 
-      {/* Actions and status text: centered column with full-width buttons on phones */}
+      {/* Actions and status text */}
       <div className="mt-5 flex flex-col items-center gap-3 px-4 text-center sm:mt-6 sm:px-6">
         {playback === 'ok' && (
           <Button variant="light" onClick={replay} className="w-full sm:w-auto">
