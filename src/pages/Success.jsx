@@ -44,10 +44,8 @@ export default function Success() {
     <section className="container-page py-12 md:py-16">
       <div className="flex flex-col items-center text-center">
         <BellMark className="h-16 w-16" />
-        <h1 className="mt-5 px-2 text-[22px] font-extrabold leading-tight text-forest sm:text-3xl md:text-4xl lg:text-5xl">
-          Handa na ang iyong
-          <br />
-          Klik-Karoling!
+       <h1 className="mt-5 px-2 text-[22px] font-extrabold leading-tight text-forest sm:text-3xl md:text-4xl lg:text-5xl">
+          Handa na ang iyong<br />Klik-Karoling!
         </h1>
         <p className="mt-4 max-w-2xl text-lg text-ink/75">
           Successfully created na ang iyong Virtual Karoling! I-share ang iyong link sa mga kaibigan at pamilya upang sama-sama ninyong maipagdiwang ang saya at diwa ng Pasko.
