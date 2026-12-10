@@ -64,7 +64,7 @@ export default function Ngaroling() {
       <header className="relative z-10 container-page flex items-center justify-between py-5">
         <Link to="/" className="flex items-center gap-2.5">
           <BellMark className="h-8 w-8" />
-          <span className="font-display text-base font-bold"> KLIK-KAROLING </span>
+          <span className="whitespace-nowrap font-display text-sm font-extrabold tracking-tight"> KLIK-KAROLING </span>
         </Link>
       </header>
       <main className="relative z-10 flex-1 pb-16">{children}</main>
