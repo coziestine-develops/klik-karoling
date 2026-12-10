@@ -108,7 +108,7 @@ export default function Ngaroling() {
       </div>
 
       <div className="text-center">
-        <h1 className="mt-3 text-2xl font-extrabold leading-tight sm:text-4xl md:text-5xl lg:text-6xl">
+        <h1 className="mt-3 text-2xl font-extrabold leading-tight sm:text-2xl md:text-3xl lg:text-4xl">
           <span className="block sm:whitespace-nowrap">Maligayang Pasko</span>
           <span className="block break-words">from {data.creatorName}!</span>
         </h1>
