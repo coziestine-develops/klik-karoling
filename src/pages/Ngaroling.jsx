@@ -120,10 +120,10 @@ export default function Ngaroling() {
         )}
       </div>
 
-      {/* Video: full width on phones, rounded frame from sm up. The video sizes to its own aspect ratio */}
+      {/* Video: full width on phones, rounded frame from sm up */}
       <div className="mt-6 sm:mt-10 sm:px-6">
         {playback === 'ok' ? (
-          <div className="flex justify-center overflow-hidden bg-black sm:rounded-3xl sm:border sm:border-gold/25 sm:shadow-card">
+          <div className="overflow-hidden bg-black sm:rounded-3xl sm:border sm:border-gold/25 sm:shadow-card">
             <video
               ref={videoRef}
               src={data.videoUrl}
@@ -136,7 +136,7 @@ export default function Ngaroling() {
               onError={onVideoError}
               onPlay={onPlay}
               onEnded={onEnded}
-              className="block h-auto w-auto max-h-[75vh] max-w-full"
+              className="aspect-video w-full"
               aria-label="Video ng caroling"
             />
           </div>
