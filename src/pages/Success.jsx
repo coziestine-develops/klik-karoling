@@ -46,7 +46,7 @@ export default function Success() {
       {/* Header */}
       <div className="flex flex-col items-center text-center">
         <BellMark className="h-14 w-14 sm:h-16 sm:w-16" />
-       <h1 className="mt-5 text-[24px] font-extrabold leading-tight text-forest sm:text-3xl md:text-4xl lg:text-5xl">
+       <h1 className="mt-5 text-[20px] font-extrabold leading-tight text-forest sm:text-2xl md:text-4xl lg:text-5xl">
           <span className="block whitespace-nowrap">Handa na ang iyong</span>
           <span className="block whitespace-nowrap">Klik-Karoling!</span>
         </h1>
