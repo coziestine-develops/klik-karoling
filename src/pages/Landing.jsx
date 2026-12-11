@@ -167,11 +167,12 @@ function Tradition() {
     <section id="tradition" className="bg-christmas py-24">
       <div className="container-page grid items-center gap-14 md:grid-cols-2">
         <div>
-        <h2 className="mt-5 text-[20px] font-extrabold leading-tight text-forest sm:text-2xl md:text-4xl lg:text-5xl">
-          <span className="block whitespace-nowrap">Tradition na abot</span>
-          <span className="block whitespace-nowrap text-gold">ng lahat.</span>
-        </h2>
-          <p className="mt-6 max-w-lg text-base font-display leading-relaxed text-cream/80 sm:text-lg">
+          {/* Two lines on every screen size. Each line is kept on one row so the heading never wraps to three lines on phones. */}
+          <h2 className="mt-5 font-extrabold leading-tight text-cream text-[clamp(20px,6vw,28px)] sm:text-3xl md:text-4xl lg:text-5xl">
+            <span className="block whitespace-nowrap">Tradition na abot</span>
+            <span className="block whitespace-nowrap text-gold">ng lahat.</span>
+          </h2>
+          <p className="mt-6 max-w-lg font-display text-base leading-relaxed text-cream/80 sm:text-lg">
             Ang pangangaroling ay isa sa mga pinakamasayang tradisyon tuwing Pasko sa Pilipinas. Sa pamamagitan ng Klik-Karoling, maibabahagi ninyo ang inyong mga awiting Pamasko sa mga kamag-anak na nasa ibang bansa, mga kapitbahay na malayo man ang tahanan, at mga mahal sa buhay na hindi makadalo sa inyong pagtatanghal. Sa isang pindot, maihahatid ninyo ang saya, pagmamahal, at diwa ng Pasko saan mang panig ng mundo.
           </p>
         </div>
