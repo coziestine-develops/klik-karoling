@@ -66,13 +66,13 @@ return (
           disablePictureInPicture
           disableRemotePlayback
           playsInline
-          aria-label="Filipino Christmas caroling video"
+          aria-label="Filipino Christmas Karoling video"
         />
 
         {/* Christmas Badge */}
         <span className="pointer-events-none absolute left-3 top-3 rounded-full bg-red-600 px-3 py-1.5 text-xs font-bold text-white shadow-lg">
           <i className="fa-solid fa-music mr-1" aria-hidden="true" />
-          Sama-sama sa Caroling!
+          Sama-sama sa Karoling!
         </span>
       </div>
 
