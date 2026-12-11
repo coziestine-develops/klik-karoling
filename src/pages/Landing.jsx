@@ -168,7 +168,7 @@ function Tradition() {
       <div className="container-page grid items-center gap-14 md:grid-cols-2">
         <div>
           {/* Two lines on every screen size. Each line is kept on one row so the heading never wraps to three lines on phones. */}
-          <h2 className="mt-5 font-extrabold leading-tight text-cream text-[clamp(20px,6vw,28px)] sm:text-3xl md:text-4xl lg:text-5xl">
+          <h2 className="mt-4 font-extrabold leading-tight text-cream text-[clamp(15px,6vw,28px)] sm:text-3xl md:text-4xl lg:text-5xl">
             <span className="block whitespace-nowrap">Tradition na abot</span>
             <span className="block whitespace-nowrap text-gold">ng lahat.</span>
           </h2>
