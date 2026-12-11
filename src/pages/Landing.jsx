@@ -45,57 +45,64 @@ function PreviewCard() {
     };
   }, []);
 
-  return (
-    <div className="relative z-10 mx-auto w-full max-w-[24rem] lg:ml-auto lg:mr-0">
-      {/* Gold tape accent */}
-      <div
-        aria-hidden="true"
-        className="absolute -top-3 left-1/2 z-10 h-7 w-24 -translate-x-1/2 -rotate-3 rounded-sm bg-gold/90 shadow-sm"
-      />
+return (
+  <div className="relative z-10 mx-auto w-full max-w-[24rem] lg:ml-auto lg:mr-0">
+    {/* Gold tape accent */}
+    <div
+      aria-hidden="true"
+      className="absolute -top-3 left-1/2 z-10 h-7 w-24 -translate-x-1/2 -rotate-3 rounded-sm bg-gold/90 shadow-sm"
+    />
 
-      <div className="rounded-lg bg-cream p-3 shadow-[8px_8px_0_#F2B632]">
-        <div className="relative aspect-video w-full overflow-hidden rounded-md bg-forest-night">
-          <video
-            ref={videoRef}
-            className="h-full w-full object-cover"
-            src={videoSrc}
-            poster={posterSrc}
-            preload="metadata"
-            controls
-            controlsList="nodownload nofullscreen noplaybackrate"
-            disablePictureInPicture
-            disableRemotePlayback
-            playsInline
-            aria-label="Sample ngaroling video"
-          />
-          <span className="pointer-events-none absolute left-3 top-3 rounded-full bg-red-600 px-3 py-1.5 text-xs font-bold text-white shadow-lg">
-            <i className="fa-solid fa-tree mr-1" aria-hidden="true" />
-            Paskong Pinoy!
-          </span>
-        </div>
+    <div className="rounded-lg bg-cream p-3 shadow-[8px_8px_0_#F2B632]">
+      <div className="relative aspect-video w-full overflow-hidden rounded-md bg-forest-night">
+        <video
+          ref={videoRef}
+          className="h-full w-full object-cover"
+          src={videoSrc}
+          poster={posterSrc}
+          preload="metadata"
+          controls
+          controlsList="nodownload nofullscreen noplaybackrate"
+          disablePictureInPicture
+          disableRemotePlayback
+          playsInline
+          aria-label="Filipino Christmas caroling video"
+        />
 
-        <div className="mt-5 px-1">
-          <p className="text-xs font-bold uppercase tracking-wider text-amber-600">
-            AWIT, SAYA, AT SAYA NG PASKONG PINOY
-          </p>
+        {/* Christmas Badge */}
+        <span className="pointer-events-none absolute left-3 top-3 rounded-full bg-red-600 px-3 py-1.5 text-xs font-bold text-white shadow-lg">
+          <i className="fa-solid fa-music mr-1" aria-hidden="true" />
+          Sama-sama sa Caroling!
+        </span>
+      </div>
 
-          <p className="mt-2 text-xl font-extrabold leading-tight text-forest">
-            Ikalat ang saya ng Pasko, kahit saan ka man!
-          </p>
+      {/* Video Description */}
+      <div className="mt-5 px-1">
+        <p className="text-xs font-bold uppercase tracking-wider text-amber-600">
+          SAYA NG PASKO, HATID NG BAWAT AWIT
+        </p>
 
-          <p className="mt-3 text-sm leading-relaxed text-ink/70">
-            Kahit magkakalayo, ipagdiwang pa rin ang diwa ng Pasko! Gumawa ng virtual caroling page,
-            mag-upload ng video, at ibahagi ang GCash QR code upang maghatid ng saya at pagmamahal.
-          </p>
+        <p className="mt-2 text-xl font-extrabold leading-tight text-forest">
+          Tara na, mangaroling at magdala ng saya!
+        </p>
 
-          <p className="mt-4 border-t border-dashed border-forest/20 pt-3 text-sm font-semibold text-red-600">
-            <i className="fa-solid fa-star mr-1" aria-hidden="true" />
-            Isang awit, isang ngiti, isang masayang Pasko!
-          </p>
-        </div>
+        <p className="mt-3 text-sm leading-relaxed text-ink/70">
+          Mula sa bawat kanto hanggang sa bawat tahanan, buhayin
+          ang tradisyong Pinoy na puno ng awitan, tawanan, at
+          pagbibigayan. Ibahagi ang inyong virtual caroling video
+          at GCash QR code upang maipagpatuloy ang saya ng
+          Paskong Pinoy, kahit saan.
+        </p>
+
+        {/* Closing Message */}
+        <p className="mt-4 border-t border-dashed border-forest/20 pt-3 text-sm font-semibold text-red-600">
+          <i className="fa-solid fa-star mr-1" aria-hidden="true" />
+          Sa bawat awit, may dalang saya at diwa ng Pasko!
+        </p>
       </div>
     </div>
-  );
+  </div>
+  );  
 }
 
 function Hero() {
