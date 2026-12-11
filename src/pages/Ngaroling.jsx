@@ -120,10 +120,10 @@ export default function Ngaroling() {
         )}
       </div>
 
-      {/* Video: full width on phones, rounded frame from sm up */}
+      {/* Video: gold border on all screen sizes */}
       <div className="mt-6 sm:mt-10 sm:px-6">
         {playback === 'ok' ? (
-          <div className="overflow-hidden bg-black sm:rounded-3xl sm:border sm:border-gold/25 sm:shadow-card">
+          <div className="overflow-hidden rounded-3xl border-2 border-gold/40 bg-black shadow-card">
             <video
               ref={videoRef}
               src={data.videoUrl}
