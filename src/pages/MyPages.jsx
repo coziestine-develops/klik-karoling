@@ -1,12 +1,11 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import Button from '../components/Button';
 import PasswordInput from '../components/PasswordInput';
 import StatusView from '../components/StatusView';
 import { useToast } from '../components/Toast';
 import { ApiError, callFunction } from '../lib/api';
-import { forgetPage, listPages, ownerKey } from '../lib/creatorPages';
+import { forgetPage, listPages } from '../lib/creatorPages';
 import { publicUrlFor } from '../lib/share';
-import PublicGallery from './Gallery';
 
 const STATUS_LABEL = {
   expired: 'Expired',
@@ -144,26 +143,27 @@ function PageRow({ page, status, data, onCopy, onRemove }) {
   );
 }
 
-/** Recent Karoling: the creator's own karolings on this browser, then the public gallery. */
+/** Recent karolings created on this device. Details are read live through the manage API. */
 export default function MyPages() {
   const toast = useToast();
-  const [items, setItems] = useState(null); // null while loading
-  const [error, setError] = useState('');
-
-  const load = useCallback(async () => {
-    setError('');
-    try {
-      const claims = listPages().map((p) => ({ slug: p.slug, token: p.token }));
-      const data = await callFunction('list-ngarolings', { ownerKey: ownerKey(), claims });
-      setItems(data.items);
-    } catch (e) {
-      setError(e instanceof ApiError ? e.message : 'Hindi namin ma-load ang inyong mga karoling. Subukan muli.');
-    }
-  }, []);
+  const [pages, setPages] = useState(() => listPages());
+  const [details, setDetails] = useState({});
 
   useEffect(() => {
-    load();
-  }, [load]);
+    let cancelled = false;
+    const list = listPages();
+    setDetails(Object.fromEntries(list.map((p) => [p.slug, { status: 'loading' }])));
+    Promise.all(
+      list.map((p) =>
+        callFunction('manage-ngaroling', { action: 'get', slug: p.slug, token: p.token })
+          .then((data) => [p.slug, { status: 'ok', data }])
+          .catch((e) => [p.slug, { status: e instanceof ApiError && e.status === 404 ? 'gone' : 'error' }]),
+      ),
+    ).then((entries) => {
+      if (!cancelled) setDetails(Object.fromEntries(entries));
+    });
+    return () => { cancelled = true; };
+  }, []);
 
   const copy = async (slug) => {
     try {
@@ -175,64 +175,47 @@ export default function MyPages() {
   };
 
   const remove = (slug) => {
-    if (!window.confirm('Itago ang karoling na ito sa listahang ito? Hindi nito buburahin ang page.')) return;
+    if (!window.confirm('Remove this page from this device? This does not delete the page itself, but its dashboard link will be lost here.')) return;
     forgetPage(slug);
-    setItems((prev) => (prev ?? []).filter((p) => p.slug !== slug));
-    toast('Removed from this list.');
+    setPages(listPages());
+    toast('Removed from this device.');
   };
 
-  let ownList;
-  if (error) {
-    ownList = (
-      <StatusView
-        icon="fa-circle-exclamation"
-        title="May naganap na problema"
-        body={error}
-        action={<Button variant="secondary" onClick={load}>Subukan muli</Button>}
-      />
-    );
-  } else if (items === null) {
-    ownList = <StatusView icon="fa-spinner fa-spin" title="Kinukuha ang inyong mga karoling…" body="Sandali lang." />;
-  } else if (items.length === 0) {
-    ownList = (
+  if (pages.length === 0) {
+    return (
       <StatusView
         icon="fa-bell"
         title="There’s no karoling's here yet."
-        body="Lalabas dito ang lahat ng karoling na ginawa ninyo sa browser na ito."
-        action={<Button to="/create">Create a Karoling</Button>}
+        body="Lalabas dito ang mga karoling na gagawin ninyo sa device na ito, kasama ang dashboard ng bawat isa."
       />
-    );
-  } else {
-    ownList = (
-      <ul className="space-y-4">
-        {items.map((item) => (
-          <PageRow
-            key={item.slug}
-            page={item}
-            status={statusOf({ status: 'ok', data: item })}
-            data={item}
-            onCopy={copy}
-            onRemove={remove}
-          />
-        ))}
-      </ul>
     );
   }
 
   return (
     <section className="container-page py-10 sm:py-14">
-      <div className="mx-auto w-full max-w-4xl space-y-14">
-        <div>
-          <header className="mb-8">
-            <h1 className="font-display text-3xl font-bold leading-tight text-forest sm:text-4xl">Recent Karoling</h1>
-            <p className="mt-2 max-w-xl text-sm text-ink/70">
-              Panoorin ang karoling o ilagay ang password ng may-ari upang ma-access ang dashboard.
-            </p>
-          </header>
-          {ownList}
-        </div>
+      <div className="mx-auto w-full max-w-4xl">
+        <header className="mb-8">
+          <h1 className="font-display text-3xl font-bold leading-tight text-forest sm:text-4xl">Recent Karoling</h1>
+          <p className="mt-2 max-w-xl text-sm text-ink/70">
+            Panoorin ang karoling o ilagay ang password ng may-ari upang ma-access ang dashboard.          
+         </p>
+        </header>
 
-        <PublicGallery />
+        <ul className="space-y-4">
+          {pages.map((p) => {
+            const detail = details[p.slug];
+            return (
+              <PageRow
+                key={p.slug}
+                page={p}
+                status={statusOf(detail)}
+                data={detail?.status === 'ok' ? detail.data : null}
+                onCopy={copy}
+                onRemove={remove}
+              />
+            );
+          })}
+        </ul>
       </div>
     </section>
   );
