@@ -25,6 +25,8 @@ class Query {
   not(c, _op, v) { this.filters.push((r) => (r[c] ?? null) !== v); return this; }
   gt(c, v) { this.filters.push((r) => r[c] != null && cmp(r[c], v) > 0); return this; }
   lt(c, v) { this.filters.push((r) => r[c] != null && cmp(r[c], v) < 0); return this; }
+  or() { return this; }
+  order() { return this; }
   limit(n) { this.limitN = n; return this; }
   maybeSingle() { this.mode = 'maybe'; return this; }
   single() { this.mode = 'single'; return this; }

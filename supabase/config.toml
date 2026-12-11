@@ -17,3 +17,6 @@ verify_jwt = false
 
 [functions.cleanup]
 verify_jwt = false
+
+[functions.gallery-ngarolings]
+verify_jwt = false

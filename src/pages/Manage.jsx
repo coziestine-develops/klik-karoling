@@ -148,6 +148,25 @@ export default function Manage() {
     }
   };
 
+  const toggleListed = async () => {
+    const next = !page.isListed;
+    setToggling(true);
+    try {
+      const data = await callFunction('manage-ngaroling', {
+        action: 'update',
+        slug,
+        ...auth,
+        isListed: next,
+      });
+      setPage(data);
+      toast(next ? 'Idinagdag ang page sa Gallery.' : 'Inalis ang page sa Gallery.');
+    } catch (err) {
+      toast(err instanceof ApiError ? err.message : 'Something went wrong. Please try again.', 'error');
+    } finally {
+      setToggling(false);
+    }
+  };
+
   const deletePage = async () => {
     if (!window.confirm('Burahin nang tuluyan ang page na ito? Made-delete ang video, QR code, at link. Hindi na ito mababawi.')) return;
     setDeleting(true);
@@ -302,6 +321,25 @@ export default function Manage() {
               {page.isActive ? 'I-pause ang Page' : 'I-resume ang Page'}
             </h2>
             <p className="mt-1 text-sm text-ink/70">{toggleHint}</p>
+          </div>
+
+          <div className="flex flex-col gap-4 rounded-2xl border-2 border-forest bg-white p-5 shadow-card sm:flex-row sm:items-center sm:justify-between sm:p-6">
+            <div className="min-w-0">
+              <h2 className="font-display text-lg font-bold text-forest">Ipakita sa Gallery</h2>
+              <p className="mt-1 text-sm text-ink/70">
+                {page.isListed
+                  ? 'Makikita ang page na ito sa public Gallery.'
+                  : 'Panatilihing pribado ang page sa public Gallery.'}
+              </p>
+            </div>
+            <Button
+              variant={page.isListed ? 'secondary' : 'gold'}
+              onClick={toggleListed}
+              disabled={toggling || !page.published || page.expired}
+              className="shrink-0"
+            >
+              {page.isListed ? 'Alisin sa Gallery' : 'Ilista sa Gallery'}
+            </Button>
           </div>
           <Button
             variant={page.isActive ? 'secondary' : 'gold'}

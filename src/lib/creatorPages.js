@@ -44,3 +44,23 @@ export function tokenFor(slug) {
 export function forgetPage(slug) {
   write(read().filter((p) => p.slug !== slug));
 }
+
+const OWNER_KEY = 'virtual-ngaroling:owner';
+
+/**
+ * Random secret for this browser, sent when a page is created so the server can list those pages later.
+ * Only its hash is stored in the database. Clearing this browser's data loses access to the list.
+ */
+export function ownerKey() {
+  try {
+    const saved = window.localStorage.getItem(OWNER_KEY);
+    if (saved && /^[a-f0-9]{64}$/.test(saved)) return saved;
+    const bytes = new Uint8Array(32);
+    window.crypto.getRandomValues(bytes);
+    const key = Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
+    window.localStorage.setItem(OWNER_KEY, key);
+    return key;
+  } catch {
+    return ''; // Storage is blocked. Pages created in this session are not added to the history.
+  }
+}

@@ -9,7 +9,7 @@ const SLUG_PATTERN = /^[a-z0-9]{12}$/;
 const TOKEN_PATTERN = /^[a-f0-9]{64}$/;
 const NOT_FOUND = 'Hindi namin mahanap ang ngaroling na ito. Suriin ang inyong link o password.';
 const COLUMNS =
-  'slug, creator_name, greeting, is_active, published_at, expires_at, created_at, view_count, video_path, gcash_qr_path, manage_token_hash, password_hash, password_salt';
+  'slug, creator_name, greeting, is_active, is_listed, published_at, expires_at, created_at, view_count, video_path, gcash_qr_path, manage_token_hash, password_hash, password_salt';
 
 const clean = (value, max) =>
   typeof value === 'string' ? value.replace(/[\u0000-\u001F\u007F]/g, '').trim().slice(0, max) : '';
@@ -22,6 +22,7 @@ function toDto(row) {
     creatorName: row.creator_name,
     greeting: row.greeting,
     isActive: row.is_active,
+    isListed: Boolean(row.is_listed),
     published: Boolean(row.published_at),
     expired: isExpired(row),
     viewCount: row.view_count,
@@ -35,7 +36,7 @@ function toDto(row) {
  *  - "token":    the manage token returned at creation (kept on the creator's device), or
  *  - "password": the owner password set at creation, which works from any device.
  *  action "get":    returns the page details.
- *  action "update": changes creatorName, greeting, and/or isActive (pause or resume the link).
+ * action "update": changes creatorName, greeting, isActive, and/or isListed.
  *  action "delete": permanently removes the video, QR code, and row.
  */
 Deno.serve(async (req) => {
@@ -112,6 +113,11 @@ async function update(slug, row, body) {
       throw new HttpError(409, 'Nag-expire na ang ngaroling na ito.');
     }
     patch.is_active = body.isActive;
+  }
+
+  if (body.isListed !== undefined) {
+    if (typeof body.isListed !== 'boolean') throw new HttpError(400, 'Hindi wastong kahilingan.');
+    patch.is_listed = body.isListed;
   }
 
   if (Object.keys(patch).length === 0) throw new HttpError(400, 'Walang binago.');

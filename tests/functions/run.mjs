@@ -34,7 +34,7 @@ Deno.serve = (...args) => {
   handlers[current] = fn;
   return { addr: { port: 0 }, finished: Promise.resolve() };
 };
-for (const name of ['create-ngaroling', 'get-ngaroling', 'record-view', 'manage-ngaroling', 'cleanup']) {
+for (const name of ['create-ngaroling', 'get-ngaroling', 'record-view', 'manage-ngaroling', 'cleanup', 'gallery-ngarolings']) {
   current = name;
   await import(`${ROOT}/${name}/index.ts`);
 }
@@ -147,7 +147,27 @@ console.log('\n5. Public read (get-ngaroling)');
   check('unpublished page is not readable', pr.status === 404);
 }
 
-// ============ 6. View counter ============
+// ============ 6. Public gallery ============
+console.log('\n6. Public gallery');
+{
+  const { manageToken } = page.data;
+  const hidden = await call('gallery-ngarolings', { method: 'GET', ip: '192.0.2.25' });
+  check('gallery starts without an opted-in page', !hidden.data.items.some((item) => item.slug === page.data.slug));
+
+  const listed = await call('manage-ngaroling', {
+    body: { action: 'update', slug: page.data.slug, token: manageToken, isListed: true },
+    ip: '192.0.2.26',
+  });
+  check('creator can opt a page into the gallery', listed.status === 200 && listed.data.isListed === true);
+
+  const visible = await call('gallery-ngarolings', { method: 'GET', ip: '192.0.2.27' });
+  check('gallery includes the opted-in public page', visible.status === 200 && visible.data.items.some((item) =>
+    item.slug === page.data.slug && item.creatorName === 'Pamilya Reyes' && item.videoUrl));
+  check('gallery DTO never exposes QR or owner data', !JSON.stringify(visible.data).includes('gcash') &&
+    !JSON.stringify(visible.data).includes('owner'));
+}
+
+// ============ 7. View counter ============
 console.log('\n6. View counter (record-view)');
 {
   const slug = page.data.slug;
