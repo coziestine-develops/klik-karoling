@@ -136,27 +136,25 @@ export default function Ngaroling() {
         )}
       </div>
 
-      {/* Video: gold border on all screen sizes. Layout follows the video's orientation */}
-      <div className="mt-6 sm:mt-10 sm:px-6">
+      {/* Video: plain player with no background, border, or rounded corners */}
+      <div className="mt-6 sm:mt-10">
         {playback === 'ok' ? (
-          <div className="overflow-hidden rounded-3xl border-2 border-gold/40 bg-black shadow-card">
-            <video
-              ref={videoRef}
-              src={data.videoUrl}
-              controls
-              controlsList="nodownload noplaybackrate"
-              disablePictureInPicture
-              playsInline
-              preload="metadata"
-              onLoadedMetadata={onLoadedMetadata}
-              onError={onVideoError}
-              onPlay={onPlay}
-              onEnded={onEnded}
-              className={videoClass}
-              style={{ aspectRatio: format.ratio }}
-              aria-label="Video ng caroling"
-            />
-          </div>
+          <video
+            ref={videoRef}
+            src={data.videoUrl}
+            controls
+            controlsList="nodownload noplaybackrate"
+            disablePictureInPicture
+            playsInline
+            preload="metadata"
+            onLoadedMetadata={onLoadedMetadata}
+            onError={onVideoError}
+            onPlay={onPlay}
+            onEnded={onEnded}
+            className={videoClass}
+            style={{ aspectRatio: format.ratio }}
+            aria-label="Video ng caroling"
+          />
         ) : (
           <div
             role="alert"
