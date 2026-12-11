@@ -19,6 +19,8 @@ export default function Ngaroling() {
   // 'ok' while the video plays. 'no-picture' when the browser loads sound but no image (for example HEVC video
   // without a decoder). 'error' when the browser cannot read the file at all.
   const [playback, setPlayback] = useState('ok');
+  // Video format read from its metadata. Defaults to landscape until the metadata loads.
+  const [format, setFormat] = useState({ ratio: '16 / 9', portrait: false });
 
   const goBack = useCallback(() => {
     if (window.history.length > 1) navigate(-1);
@@ -27,7 +29,15 @@ export default function Ngaroling() {
 
   const onLoadedMetadata = useCallback(() => {
     const video = videoRef.current;
-    if (video && video.videoWidth === 0) setPlayback('no-picture');
+    if (!video) return;
+    if (video.videoWidth === 0) {
+      setPlayback('no-picture');
+      return;
+    }
+    setFormat({
+      ratio: `${video.videoWidth} / ${video.videoHeight}`,
+      portrait: video.videoHeight > video.videoWidth,
+    });
   }, []);
   const onVideoError = useCallback(() => setPlayback('error'), []);
 
@@ -97,6 +107,12 @@ export default function Ngaroling() {
 
   const views = liveViews ?? data.viewCount ?? 0;
 
+  // Portrait: fixed height, width follows the video's ratio and is centered.
+  // Landscape: full width, height follows the video's ratio.
+  const videoClass = format.portrait
+    ? 'mx-auto block h-[75vh] w-auto max-w-full'
+    : 'block h-auto w-full';
+
   return shell(
     <div className="mx-auto w-full max-w-4xl">
       {/* Back button */}
@@ -120,7 +136,7 @@ export default function Ngaroling() {
         )}
       </div>
 
-      {/* Video: gold border on all screen sizes. The video height follows its own aspect ratio */}
+      {/* Video: gold border on all screen sizes. Layout follows the video's orientation */}
       <div className="mt-6 sm:mt-10 sm:px-6">
         {playback === 'ok' ? (
           <div className="overflow-hidden rounded-3xl border-2 border-gold/40 bg-black shadow-card">
@@ -136,7 +152,8 @@ export default function Ngaroling() {
               onError={onVideoError}
               onPlay={onPlay}
               onEnded={onEnded}
-              className="block h-auto w-full max-h-[75vh] object-contain"
+              className={videoClass}
+              style={{ aspectRatio: format.ratio }}
               aria-label="Video ng caroling"
             />
           </div>
@@ -174,8 +191,8 @@ export default function Ngaroling() {
         )}
         <p className="text-sm font-medium text-gold">
           {views === 0
-            ? 'Maging first viewer ng ngaroling na ito!'
-            : `Napanood na ng ${views.toLocaleString('en-PH')} beses ang ngaroling na ito.`}
+            ? 'Maging first viewer ng karoling na ito!'
+            : `Napanood na ng ${views.toLocaleString('en-PH')} beses ang karoling na ito.`}
         </p>
         <p className="text-sm text-cream/60">
           Kapag natapos ang video, pwede kang mag-send ng pamasko kung gusto mo.
