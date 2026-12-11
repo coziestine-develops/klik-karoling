@@ -120,7 +120,7 @@ export default function Ngaroling() {
         )}
       </div>
 
-      {/* Video: gold border on all screen sizes */}
+      {/* Video: gold border on all screen sizes. The video height follows its own aspect ratio */}
       <div className="mt-6 sm:mt-10 sm:px-6">
         {playback === 'ok' ? (
           <div className="overflow-hidden rounded-3xl border-2 border-gold/40 bg-black shadow-card">
@@ -136,7 +136,7 @@ export default function Ngaroling() {
               onError={onVideoError}
               onPlay={onPlay}
               onEnded={onEnded}
-              className="aspect-video w-full"
+              className="block h-auto w-full max-h-[75vh] object-contain"
               aria-label="Video ng caroling"
             />
           </div>
