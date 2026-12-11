@@ -19,8 +19,8 @@ export default function Ngaroling() {
   // 'ok' while the video plays. 'no-picture' when the browser loads sound but no image (for example HEVC video
   // without a decoder). 'error' when the browser cannot read the file at all.
   const [playback, setPlayback] = useState('ok');
-  // Video format read from its metadata. Defaults to landscape until the metadata loads.
-  const [format, setFormat] = useState({ ratio: '16 / 9', portrait: false });
+  // Portrait or landscape, read from the video's metadata. Defaults to landscape until the metadata loads.
+  const [portrait, setPortrait] = useState(false);
 
   const goBack = useCallback(() => {
     if (window.history.length > 1) navigate(-1);
@@ -34,10 +34,7 @@ export default function Ngaroling() {
       setPlayback('no-picture');
       return;
     }
-    setFormat({
-      ratio: `${video.videoWidth} / ${video.videoHeight}`,
-      portrait: video.videoHeight > video.videoWidth,
-    });
+    setPortrait(video.videoHeight > video.videoWidth);
   }, []);
   const onVideoError = useCallback(() => setPlayback('error'), []);
 
@@ -107,9 +104,9 @@ export default function Ngaroling() {
 
   const views = liveViews ?? data.viewCount ?? 0;
 
-  // Portrait: fixed height, width follows the video's ratio and is centered.
-  // Landscape: full width, height follows the video's ratio.
-  const videoClass = format.portrait
+  // Portrait: fixed height, width follows the video's own ratio, centered.
+  // Landscape: full width, height follows the video's own ratio.
+  const videoClass = portrait
     ? 'mx-auto block h-[75vh] w-auto max-w-full'
     : 'block h-auto w-full';
 
@@ -136,7 +133,7 @@ export default function Ngaroling() {
         )}
       </div>
 
-      {/* Video: plain player with no background, border, or rounded corners */}
+      {/* Video: plain player with no wrapper, background, border, or rounded corners */}
       <div className="mt-6 sm:mt-10">
         {playback === 'ok' ? (
           <video
@@ -152,7 +149,6 @@ export default function Ngaroling() {
             onPlay={onPlay}
             onEnded={onEnded}
             className={videoClass}
-            style={{ aspectRatio: format.ratio }}
             aria-label="Video ng caroling"
           />
         ) : (
