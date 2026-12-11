@@ -35,7 +35,7 @@ export default function Navbar() {
           </ul>
 
           <div className="hidden h-10 items-center font-display justify-self-end lg:flex">
-            <Link to="/create" aria-label="Create a Karoling" className="flex">
+            <Link aria-label="Create a Karoling" className="flex">
               <Switch />
             </Link>
           </div>
