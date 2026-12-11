@@ -69,9 +69,6 @@ export default function Footer() {
             ))}
           </div>
         </div>
-        <p className="container-page pb-8 text-[11px] leading-relaxed text-cream/60">
-          © {new Date().getFullYear()} Coziestine Develops.
-        </p>
       </div>
     </footer>
   );
